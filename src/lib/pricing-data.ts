@@ -44,7 +44,7 @@ const PLAN_COPY: Localized<Record<PlanId, PlanCopy>> = {
   es: {
     Emprendedor: {
       name: "Emprendedor",
-      price: "Desde $450.000",
+      price: "Desde $450.000 COP",
       period: "Pago único",
       promo: "Hosting 3 meses + dominio incluidos",
       audience: "Para empezar a vender en línea",
@@ -61,7 +61,7 @@ const PLAN_COPY: Localized<Record<PlanId, PlanCopy>> = {
     },
     Presencia: {
       name: "Presencia",
-      price: "Desde $650.000",
+      price: "Desde $650.000 COP",
       period: "Pago único",
       promo: "Hosting 3 meses + dominio incluidos",
       audience: "Para atraer clientes nuevos",
@@ -80,7 +80,7 @@ const PLAN_COPY: Localized<Record<PlanId, PlanCopy>> = {
     },
     Crecimiento: {
       name: "Crecimiento",
-      price: "Desde $950.000",
+      price: "Desde $950.000 COP",
       period: "Pago único",
       promo: "Hosting 3 meses + dominio incluidos",
       audience: "Para crecer y administrar tu web",

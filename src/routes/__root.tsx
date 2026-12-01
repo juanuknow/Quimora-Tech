@@ -175,6 +175,14 @@ const STRUCTURED_DATA_BASE = {
     addressRegion: "Valle del Cauca",
     addressCountry: "CO",
   },
+  // Horario de atención: debe coincidir con BUSINESS_HOURS (lun–vie, 8–18).
+  openingHoursSpecification: {
+    "@type": "OpeningHoursSpecification",
+    dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+    opens: "08:00",
+    closes: "18:00",
+  },
+  knowsLanguage: ["es", "en"],
   areaServed: [
     { "@type": "City", name: "Cali" },
     { "@type": "State", name: "Valle del Cauca" },
