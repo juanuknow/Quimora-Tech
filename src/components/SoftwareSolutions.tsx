@@ -1,18 +1,59 @@
+import { SplitMask } from "./SplitMask";
 import { Sparkles, ArrowRight } from "lucide-react";
 import type { CSSProperties } from "react";
 import { SolutionsCatalog } from "./SolutionsCatalog";
 import { SolutionsVisual } from "./SolutionsVisual";
 import { LIGHT_RING, whatsappHref, trackEvent } from "../lib/site";
+import { useLocale, type Localized } from "../lib/i18n";
 import { NewTabHint } from "./NewTabHint";
 
 /* ============================ Data ============================ */
 
-/** Compromisos del proceso, no métricas de trayectoria. */
-const CAPABILITIES = [
-  "Del diseño al despliegue",
-  "Diseño adaptado al alcance",
-  "Soporte según la propuesta",
-] as const;
+const es = {
+  eyebrow: "Servicios",
+  title: "Páginas web y tiendas online hechas para vender",
+  intro:
+    "Presenta tu negocio con una página web, recibe pedidos por WhatsApp con un catálogo o habilita pagos en línea con una tienda. Trabajamos desde Cali para toda Colombia.",
+  custom:
+    "Si necesitas un sistema de gestión o conectar herramientas, evaluamos ese desarrollo a medida por separado.",
+  /** Compromisos del proceso, no métricas de trayectoria. */
+  capabilities: [
+    "Del diseño al despliegue",
+    "Diseño adaptado al alcance",
+    "Soporte según la propuesta",
+  ] as readonly string[],
+  closingTitle: "Cuéntanos tu idea y desarrollamos la solución tecnológica que tu negocio necesita",
+  closingBody:
+    "No importa si ya tienes claro qué quieres o apenas es una idea suelta: lo aterrizamos contigo y te decimos qué se puede construir, en cuánto tiempo y con qué inversión.",
+  whatsappMessage: "Hola, quiero una página web o tienda online para mi negocio",
+  whatsappCta: "Escribir por WhatsApp",
+  quoteCta: "Solicitar cotización",
+  footnote: "Asesoría inicial sin costo · Te respondemos en menos de 24 horas",
+};
+
+const COPY: Localized<typeof es> = {
+  es,
+  en: {
+    eyebrow: "Services",
+    title: "Websites and online stores built to sell",
+    intro:
+      "Showcase your business with a website, take WhatsApp orders with a catalog or accept online payments with a store. We work from Cali for clients across Colombia.",
+    custom:
+      "If you need a management system or want to connect tools, we scope that custom development separately.",
+    capabilities: [
+      "From design to deployment",
+      "Design fitted to scope",
+      "Support per the proposal",
+    ],
+    closingTitle: "Tell us your idea and we'll build the technology solution your business needs",
+    closingBody:
+      "Whether you already know exactly what you want or it's just a rough idea, we'll shape it with you and tell you what can be built, how long it will take and what it will cost.",
+    whatsappMessage: "Hi, I'd like a website or online store for my business",
+    whatsappCta: "Message us on WhatsApp",
+    quoteCta: "Request a quote",
+    footnote: "Free initial consultation · We reply in under 24 hours",
+  },
+};
 
 /** Rejilla técnica de fondo, atenuada hacia los bordes con una máscara radial. */
 const GRID_LINE = "rgba(255,255,255,0.05)";
@@ -36,6 +77,7 @@ const GRID_STYLE: CSSProperties = {
  * para separar visualmente el catálogo de servicios.
  */
 export function SoftwareSolutions() {
+  const t = COPY[useLocale()];
   return (
     <section id="soluciones" className="relative overflow-hidden bg-brand-dark">
       {/* Fondo: rejilla técnica difuminada hacia los bordes + halos radiales.
@@ -53,21 +95,20 @@ export function SoftwareSolutions() {
           <div>
             <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-1.5 font-display text-xs font-semibold uppercase tracking-widest text-white/70">
               <Sparkles size={14} />
-              Servicios
+              {t.eyebrow}
             </span>
-            <h2 className="mt-6 font-display text-3xl font-bold leading-[1.15] tracking-tight text-white md:text-display-lg">
-              Páginas web y tiendas online hechas para vender
-            </h2>
+            <SplitMask
+              text={t.title}
+              className="mt-6 font-display text-3xl font-bold leading-[1.15] tracking-tight text-white md:text-display-lg"
+            />
             <p className="mt-5 max-w-xl text-base leading-[1.7] text-white/70 md:text-body">
-              Presenta tu negocio con una página web, recibe pedidos por WhatsApp con un catálogo o
-              habilita pagos en línea con una tienda. Trabajamos desde Cali para toda Colombia.
+              {t.intro}
             </p>
             <p className="mt-4 max-w-xl text-base leading-[1.7] text-white/70 md:text-body">
-              Si necesitas un sistema de gestión o conectar herramientas, evaluamos ese desarrollo a
-              medida por separado.
+              {t.custom}
             </p>
             <ul className="mt-8 flex flex-wrap gap-2.5">
-              {CAPABILITIES.map((item) => (
+              {t.capabilities.map((item) => (
                 <li
                   key={item}
                   className="rounded-full border border-white/15 bg-white/5 px-4 py-2 text-caption text-white/75"
@@ -85,22 +126,23 @@ export function SoftwareSolutions() {
 
         {/* Cierre + CTA */}
         <div className="mt-16 rounded-2xl border border-white/15 bg-white/[0.04] p-8 text-center md:p-12">
-          <h3 className="mx-auto max-w-2xl font-display text-2xl font-semibold leading-[1.25] text-white md:text-display-sm">
-            Cuéntanos tu idea y desarrollamos la solución tecnológica que tu negocio necesita
-          </h3>
+          <SplitMask
+            as="h3"
+            text={t.closingTitle}
+            className="mx-auto max-w-2xl font-display text-2xl font-semibold leading-[1.25] text-white md:text-display-sm"
+          />
           <p className="mx-auto mt-4 max-w-xl text-ui leading-[1.7] text-white/65 md:text-base">
-            No importa si ya tienes claro qué quieres o apenas es una idea suelta: lo aterrizamos
-            contigo y te decimos qué se puede construir, en cuánto tiempo y con qué inversión.
+            {t.closingBody}
           </p>
           <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <a
-              href={whatsappHref("Hola, quiero una página web o tienda online para mi negocio")}
+              href={whatsappHref(t.whatsappMessage)}
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => trackEvent("contact", { method: "whatsapp", location: "soluciones" })}
               className={`inline-flex h-14 w-full items-center justify-center gap-2 rounded-md bg-white px-8 font-display text-ui font-semibold text-brand transition duration-200 hover:bg-white/90 sm:w-auto active:scale-[0.98] ${LIGHT_RING}`}
             >
-              Escribir por WhatsApp
+              {t.whatsappCta}
               <ArrowRight size={18} />
               <NewTabHint />
             </a>
@@ -108,12 +150,10 @@ export function SoftwareSolutions() {
               href="#contacto"
               className={`inline-flex h-14 w-full items-center justify-center rounded-md border-2 border-white/40 bg-transparent px-8 font-display text-ui font-semibold text-white transition duration-200 hover:bg-white/10 sm:w-auto active:scale-[0.98] ${LIGHT_RING}`}
             >
-              Solicitar cotización
+              {t.quoteCta}
             </a>
           </div>
-          <p className="mt-7 text-xs text-white/50">
-            Asesoría inicial sin costo · Te respondemos en menos de 24 horas
-          </p>
+          <p className="mt-7 text-xs text-white/50">{t.footnote}</p>
         </div>
       </div>
     </section>

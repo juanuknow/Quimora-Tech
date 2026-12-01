@@ -3,6 +3,25 @@ import { RotateCcw, Sparkles } from "lucide-react";
 import { requestDiagnosis } from "../lib/diagnosis";
 import { getLastAnswers, subscribeLastAnswers } from "../lib/diagnosis-result";
 import { FOCUS_RING } from "../lib/site";
+import { useLocale, type Localized } from "../lib/i18n";
+
+const es = {
+  seeResult: "Ver mi diagnóstico",
+  start: "Comenzar diagnóstico gratuito",
+  startShort: "Diagnóstico gratuito",
+  restartLabel: "Volver a empezar el diagnóstico",
+  restartTitle: "Volver a empezar",
+};
+const COPY: Localized<typeof es> = {
+  es,
+  en: {
+    seeResult: "See my assessment",
+    start: "Start free assessment",
+    startShort: "Free assessment",
+    restartLabel: "Start the assessment over",
+    restartTitle: "Start over",
+  },
+};
 
 const CONTROL = `inline-flex h-11 items-center rounded-full font-display text-caption font-semibold text-brand transition-colors duration-150 hover:bg-brand-soft active:scale-[0.98] ${FOCUS_RING}`;
 
@@ -25,7 +44,8 @@ export function FloatingDiagnosis() {
     () => false,
   );
   const compact = usePastHero();
-  const label = hasResult ? "Ver mi diagnóstico" : "Comenzar diagnóstico gratuito";
+  const t = COPY[useLocale()];
+  const label = hasResult ? t.seeResult : t.start;
 
   return (
     <div className="animate-pop-in-bounce fixed bottom-6 left-5 z-30 flex items-center rounded-full border border-hairline bg-background p-0.5 shadow-lg [--delay:1400ms] md:bottom-9 md:left-8">
@@ -41,13 +61,13 @@ export function FloatingDiagnosis() {
           aria-hidden="true"
         />
         {hasResult ? (
-          <span className={compact ? "sr-only" : undefined}>Ver mi diagnóstico</span>
+          <span className={compact ? "sr-only" : undefined}>{t.seeResult}</span>
         ) : compact ? (
           <span className="sr-only">{label}</span>
         ) : (
           <>
-            <span className="md:hidden">Diagnóstico gratuito</span>
-            <span className="max-md:hidden">Comenzar diagnóstico gratuito</span>
+            <span className="md:hidden">{t.startShort}</span>
+            <span className="max-md:hidden">{t.start}</span>
           </>
         )}
       </button>
@@ -57,8 +77,8 @@ export function FloatingDiagnosis() {
           <button
             type="button"
             onClick={() => requestDiagnosis({ source: "flotante" })}
-            aria-label="Volver a empezar el diagnóstico"
-            title="Volver a empezar"
+            aria-label={t.restartLabel}
+            title={t.restartTitle}
             className={`${CONTROL} w-11 justify-center`}
           >
             <RotateCcw size={16} aria-hidden="true" />

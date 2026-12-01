@@ -1,11 +1,17 @@
+import { SplitMask } from "./SplitMask";
 import { useEffect, useRef, useState } from "react";
 import { FOCUS_RING } from "../lib/site";
+import { useLocale, type Localized } from "../lib/i18n";
 
 /** Duración del cierre del panel; coincide con `duration-300` de su transición. */
 const COLLAPSE_MS = 300;
 
 /* -------------------- FAQ -------------------- */
-const FAQS = [
+type Faq = { q: string; a: string };
+
+const TITLE: Localized<string> = { es: "Preguntas Frecuentes", en: "Frequently Asked Questions" };
+
+const FAQS_ES: readonly Faq[] = [
   {
     q: "¿Cuánto tiempo tarda en estar lista mi web?",
     a: "Emprendedor y Presencia tienen un plazo orientativo de 2 a 3 semanas; Crecimiento, de 2 a 4. En A Medida depende del alcance. Confirmamos el calendario en la cotización y el plazo empieza cuando recibimos el contenido y la información acordados para iniciar.",
@@ -36,6 +42,40 @@ const FAQS = [
   },
 ];
 
+const FAQS: Localized<readonly Faq[]> = {
+  es: FAQS_ES,
+  en: [
+    {
+      q: "How long does it take for my website to be ready?",
+      a: "Starter and Presence have an estimated timeline of 2 to 3 weeks; Growth, 2 to 4. For Custom it depends on the scope. We confirm the schedule in the quote, and the timeline starts once we receive the content and information agreed on to begin.",
+    },
+    {
+      q: "Can I edit the website afterwards?",
+      a: "Growth includes a dashboard to edit text and images. For Custom, we define the admin features in the proposal. Starter and Presence don't include that dashboard; you can ask us about changes or maintenance.",
+    },
+    {
+      q: "Does it include Google ranking (SEO)?",
+      a: "Every plan includes technical SEO best practices; they don't guarantee a position on Google. Presence includes Google Analytics, and Growth adds Google Search Console. For Custom, we confirm the tools in the proposal.",
+    },
+    {
+      q: "What if I need changes later?",
+      a: "Launch support depends on the plan; Growth includes one month after launch. Additional changes and maintenance are agreed separately. For Custom, the proposal defines the scope and duration of the included maintenance.",
+    },
+    {
+      q: "Who owns the website when we're done?",
+      a: "We hand over the project's access and files. Ownership of the deliverables and the delivery terms are set out in writing in the proposal or contract.",
+    },
+    {
+      q: "How is the price of my website set?",
+      a: "Published prices are starting references. Before we start, we confirm in writing the pages, features, content, revisions, support and third-party costs. The final price depends on that scope.",
+    },
+    {
+      q: "Do you work with businesses outside Cali?",
+      a: "Yes. We work remotely with clients across Colombia: video-call meetings and coordination over WhatsApp. Distance is not a problem.",
+    },
+  ],
+};
+
 /**
  * "+" que se vuelve "−" girando su barra vertical 90°.
  *
@@ -60,15 +100,17 @@ function PlusMinusIcon({ open }: { open: boolean }) {
 }
 
 /** Mismo texto que se ve en pantalla — el JSON-LD nunca puede decir algo distinto del acordeón. */
-const FAQ_JSON_LD = {
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  mainEntity: FAQS.map((f) => ({
-    "@type": "Question",
-    name: f.q,
-    acceptedAnswer: { "@type": "Answer", text: f.a },
-  })),
-};
+function faqJsonLd(faqs: readonly Faq[]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faqs.map((f) => ({
+      "@type": "Question",
+      name: f.q,
+      acceptedAnswer: { "@type": "Answer", text: f.a },
+    })),
+  };
+}
 
 /**
  * Acordeón de preguntas frecuentes.
@@ -83,6 +125,8 @@ const FAQ_JSON_LD = {
  *   soporte (Safari) se comporta como `hidden` normal.
  */
 export function FAQ() {
+  const locale = useLocale();
+  const faqs = FAQS[locale];
   const [open, setOpen] = useState<ReadonlySet<number>>(() => new Set([0]));
   const panelRefs = useRef<(HTMLDivElement | null)[]>([]);
   const openRef = useRef(open);
@@ -134,14 +178,15 @@ export function FAQ() {
     <section id="faq" className="border-t border-hairline bg-background">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(FAQ_JSON_LD) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd(faqs)) }}
       />
       <div className="mx-auto max-w-[820px] px-6 py-24 md:py-28">
-        <h2 className="text-center font-display text-3xl font-semibold leading-[1.2] tracking-tight text-brand md:text-display">
-          Preguntas Frecuentes
-        </h2>
+        <SplitMask
+          text={TITLE[locale]}
+          className="text-center font-display text-3xl font-semibold leading-[1.2] tracking-tight text-brand md:text-display"
+        />
         <div className="mt-12 divide-y divide-hairline border-y border-hairline">
-          {FAQS.map((f, i) => {
+          {faqs.map((f, i) => {
             const isOpen = open.has(i);
             return (
               <div key={f.q}>

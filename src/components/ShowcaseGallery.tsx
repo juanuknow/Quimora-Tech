@@ -1,8 +1,30 @@
+import { SplitMask } from "./SplitMask";
 import { useRef, useState, type KeyboardEvent } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { FOCUS_RING } from "../lib/site";
+import { useLocale, type Localized } from "../lib/i18n";
 import { BrowserChrome } from "./BrowserChrome";
 import { DesktopAppChrome } from "./DesktopAppChrome";
+
+const es = {
+  heading: "Recorre el sitio por dentro",
+  intro: "Capturas reales de la tienda, de la portada al pedido por WhatsApp.",
+  appTabs: "Pantallas de la aplicación",
+  siteTabs: "Partes del sitio",
+  previous: "Captura anterior",
+  next: "Captura siguiente",
+};
+const COPY: Localized<typeof es> = {
+  es,
+  en: {
+    heading: "Take a look inside the site",
+    intro: "Real screenshots of the store, from the home page to the WhatsApp order.",
+    appTabs: "App screens",
+    siteTabs: "Parts of the site",
+    previous: "Previous screenshot",
+    next: "Next screenshot",
+  },
+};
 
 /* ============================ Data ============================ */
 
@@ -90,9 +112,10 @@ export function ShowcaseGallery({
   views,
   kind = "website",
   idPrefix = "showcase",
-  heading = "Recorre el sitio por dentro",
-  intro = "Capturas reales de la tienda, de la portada al pedido por WhatsApp.",
+  heading,
+  intro,
 }: ShowcaseGalleryProps) {
+  const t = COPY[useLocale()];
   const [activeIndex, setActiveIndex] = useState(0);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const active = views[activeIndex];
@@ -116,16 +139,20 @@ export function ShowcaseGallery({
   return (
     <div className="mt-24">
       <div className="mx-auto max-w-2xl text-center">
-        <h3 className="font-display text-2xl font-semibold leading-[1.2] tracking-tight text-brand md:text-3xl">
-          {heading}
-        </h3>
-        <p className="mt-3 text-ui leading-[1.6] text-foreground/80 md:text-base">{intro}</p>
+        <SplitMask
+          as="h3"
+          text={heading ?? t.heading}
+          className="font-display text-2xl font-semibold leading-[1.2] tracking-tight text-brand md:text-3xl"
+        />
+        <p className="mt-3 text-ui leading-[1.6] text-foreground/80 md:text-base">
+          {intro ?? t.intro}
+        </p>
       </div>
 
       {/* Pestañas */}
       <div
         role="tablist"
-        aria-label={kind === "desktop" ? "Pantallas de la aplicación" : "Partes del sitio"}
+        aria-label={kind === "desktop" ? t.appTabs : t.siteTabs}
         className="mt-8 flex flex-wrap items-center justify-center gap-2"
       >
         {views.map((view, index) => {
@@ -204,7 +231,7 @@ export function ShowcaseGallery({
           <button
             type="button"
             onClick={() => select(activeIndex - 1)}
-            aria-label="Captura anterior"
+            aria-label={t.previous}
             className={`grid h-11 w-11 place-items-center rounded-md border border-hairline bg-background text-foreground transition-colors duration-200 hover:bg-brand-soft active:scale-[0.98] motion-reduce:transition-none ${FOCUS_RING}`}
           >
             <ChevronLeft size={18} />
@@ -212,7 +239,7 @@ export function ShowcaseGallery({
           <button
             type="button"
             onClick={() => select(activeIndex + 1)}
-            aria-label="Captura siguiente"
+            aria-label={t.next}
             className={`grid h-11 w-11 place-items-center rounded-md border border-hairline bg-background text-foreground transition-colors duration-200 hover:bg-brand-soft active:scale-[0.98] motion-reduce:transition-none ${FOCUS_RING}`}
           >
             <ChevronRight size={18} />

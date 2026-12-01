@@ -1,8 +1,14 @@
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { Reveal } from "./Reveal";
 import { SolutionCard } from "./SolutionCard";
 import { LIGHT_RING } from "../lib/site";
-import { SERVICE_CATEGORIES, services, type ServiceCategoryId } from "../lib/services-data";
+import { getServiceCategories, getServices, type ServiceCategoryId } from "../lib/services-data";
+import { useLocale, type Localized } from "../lib/i18n";
+
+const TABLIST_LABEL: Localized<string> = {
+  es: "Categorías de soluciones",
+  en: "Solution categories",
+};
 
 /**
  * Catálogo de soluciones agrupado en pestañas.
@@ -19,14 +25,17 @@ import { SERVICE_CATEGORIES, services, type ServiceCategoryId } from "../lib/ser
  * WAI-ARIA: flechas, Inicio y Fin mueven la selección.
  */
 export function SolutionsCatalog() {
-  const [active, setActive] = useState<ServiceCategoryId>(SERVICE_CATEGORIES[0].id);
+  const locale = useLocale();
+  const categories = useMemo(() => getServiceCategories(locale), [locale]);
+  const services = getServices(locale);
+  const [active, setActive] = useState<ServiceCategoryId>(categories[0].id);
   const tabRefs = useRef<Partial<Record<ServiceCategoryId, HTMLButtonElement | null>>>({});
   const panelRefs = useRef<Partial<Record<ServiceCategoryId, HTMLDivElement | null>>>({});
 
   // Una coincidencia de Ctrl+F dentro de un panel oculto lo revela: sincroniza
   // la pestaña para que estado visual y accesible no se contradigan.
   useEffect(() => {
-    const cleanups = SERVICE_CATEGORIES.map(({ id }) => {
+    const cleanups = categories.map(({ id }) => {
       const panel = panelRefs.current[id];
       if (!panel) return () => {};
       const onMatch = () => setActive(id);
@@ -34,16 +43,16 @@ export function SolutionsCatalog() {
       return () => panel.removeEventListener("beforematch", onMatch);
     });
     return () => cleanups.forEach((fn) => fn());
-  }, []);
+  }, [categories]);
 
   // React 19 serializa `hidden` como booleano (`hidden=""`) y descarta el valor
   // "until-found", así que se aplica en el DOM tras cada cambio de pestaña.
   // React no lo pisa mientras su propio valor no cambie.
   useEffect(() => {
-    for (const { id } of SERVICE_CATEGORIES) {
+    for (const { id } of categories) {
       if (id !== active) panelRefs.current[id]?.setAttribute("hidden", "until-found");
     }
-  }, [active]);
+  }, [active, categories]);
 
   const select = (id: ServiceCategoryId) => {
     setActive(id);
@@ -51,7 +60,7 @@ export function SolutionsCatalog() {
   };
 
   const onKeyDown = (e: KeyboardEvent<HTMLButtonElement>, index: number) => {
-    const last = SERVICE_CATEGORIES.length - 1;
+    const last = categories.length - 1;
     const target =
       e.key === "ArrowRight"
         ? index === last
@@ -68,17 +77,17 @@ export function SolutionsCatalog() {
               : null;
     if (target === null) return;
     e.preventDefault();
-    select(SERVICE_CATEGORIES[target].id);
+    select(categories[target].id);
   };
 
   return (
     <Reveal className="mt-20">
       <div
         role="tablist"
-        aria-label="Categorías de soluciones"
+        aria-label={TABLIST_LABEL[locale]}
         className="grid grid-cols-3 gap-2 sm:flex sm:justify-center"
       >
-        {SERVICE_CATEGORIES.map(({ id, label }, i) => {
+        {categories.map(({ id, label }, i) => {
           const selected = id === active;
           const count = services.filter((s) => s.category === id).length;
           return (
@@ -114,7 +123,7 @@ export function SolutionsCatalog() {
         })}
       </div>
 
-      {SERVICE_CATEGORIES.map(({ id, description }) => {
+      {categories.map(({ id, description }) => {
         const items = services.filter((s) => s.category === id);
         const isActive = id === active;
         return (
@@ -144,7 +153,7 @@ export function SolutionsCatalog() {
               <ul className="mt-8 flex flex-wrap justify-center gap-4">
                 {items.map((solution) => (
                   <li
-                    key={solution.title}
+                    key={solution.id}
                     className="w-full sm:w-[calc(50%_-_0.5rem)] xl:w-[calc(33.333%_-_0.667rem)]"
                   >
                     <SolutionCard solution={solution} />

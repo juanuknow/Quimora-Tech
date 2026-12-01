@@ -257,17 +257,21 @@ El mapa completo (carpetas, rutas, componentes, datos, despliegue y dónde cambi
 
 Cada destino tiene **un** verbo. Cambiar la etiqueta rompe la predictibilidad del recorrido:
 
-| Destino | Etiqueta |
-|---------|----------|
-| `#contacto` (formulario) | **Solicitar cotización** |
-| Navbar (versión compacta) | **Cotizar** |
-| Hero (primario, con incentivo) | **Solicitar mi cotización gratis** |
-| WhatsApp | **Escribir por WhatsApp** |
-| WhatsApp con oferta propia | *\<oferta\>* **por WhatsApp** (ej. "Agendar por WhatsApp") |
-| `#showcase` (portafolio; secundario en Hero) | **Ver Proyectos** |
-| Abre el diagnóstico (sección `#diagnostico` e invitación) | **Comenzar diagnóstico gratuito** |
-| WhatsApp con el contexto del diagnóstico (resultado) | **Continuar por WhatsApp** |
-| Acción local del resultado del diagnóstico | **Copiar mensaje** |
+| Destino | Etiqueta (es) | Etiqueta (en, `/en`) |
+|---------|----------|----------|
+| `#contacto` (formulario) | **Solicitar cotización** | **Request a quote** |
+| Navbar (versión compacta) | **Cotizar** | **Get a quote** |
+| Hero (primario, con incentivo) | **Solicitar mi cotización gratis** | **Request my free quote** |
+| WhatsApp | **Escribir por WhatsApp** | **Message us on WhatsApp** |
+| WhatsApp con oferta propia | *\<oferta\>* **por WhatsApp** (ej. "Agendar por WhatsApp") | *\<Offer\>* **on WhatsApp** |
+| `#showcase` (portafolio; secundario en Hero) | **Ver Proyectos** | **View Projects** |
+| Abre el diagnóstico (sección `#diagnostico` e invitación) | **Comenzar diagnóstico gratuito** | **Start free assessment** |
+| WhatsApp con el contexto del diagnóstico (resultado) | **Continuar por WhatsApp** | **Continue on WhatsApp** |
+| Acción local del resultado del diagnóstico | **Copiar mensaje** | **Copy message** |
+
+### Idiomas (es / en)
+
+El sitio es bilingüe por URL: `/…` español (por defecto) y `/en/…` inglés, con selector ES/EN en el navbar. Todo texto visible (incluidos `aria-label`, `alt` y mensajes de WhatsApp) va en el objeto `COPY` del componente con sus dos idiomas; todo enlace interno absoluto pasa por `localizePath()`. Detalle en `docs/ESTRUCTURA.md` §3.
 
 ### Escala tipográfica
 

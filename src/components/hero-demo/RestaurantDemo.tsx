@@ -1,8 +1,9 @@
 import { useId } from "react";
-import { HERO_DEMOS } from "../../lib/hero-demo-data";
+import { getHeroDemo } from "../../lib/hero-demo-data";
+import { useLocale } from "../../lib/i18n";
 
 export function RestaurantDemo() {
-  const data = HERO_DEMOS.restaurantes;
+  const data = getHeroDemo("restaurantes", useLocale());
   const gradientId = useId();
   return (
     <div className={"body"}>

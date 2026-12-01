@@ -9,310 +9,360 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as TerminosRouteImport } from './routes/terminos'
-import { Route as PrivacidadRouteImport } from './routes/privacidad'
-import { Route as IndexRouteImport } from './routes/index'
-import { Route as ServiciosTiendasOnlineRouteImport } from './routes/servicios/tiendas-online'
-import { Route as ServiciosSistemasDeInventarioRouteImport } from './routes/servicios/sistemas-de-inventario'
-import { Route as ServiciosSistemasDeFacturacionRouteImport } from './routes/servicios/sistemas-de-facturacion'
-import { Route as ServiciosLandingPagesRouteImport } from './routes/servicios/landing-pages'
-import { Route as ServiciosDesarrolloWebRouteImport } from './routes/servicios/desarrollo-web'
-import { Route as ServiciosAutomatizacionDeProcesosRouteImport } from './routes/servicios/automatizacion-de-procesos'
-import { Route as ParaTiendasRouteImport } from './routes/para/tiendas'
-import { Route as ParaRestaurantesRouteImport } from './routes/para/restaurantes'
-import { Route as ParaInmobiliariasRouteImport } from './routes/para/inmobiliarias'
-import { Route as ParaClinicasRouteImport } from './routes/para/clinicas'
+import { Route as Char123LocaleChar125RouteRouteImport } from './routes/{-$locale}/route'
+import { Route as Char123LocaleChar125IndexRouteImport } from './routes/{-$locale}/index'
+import { Route as Char123LocaleChar125TerminosRouteImport } from './routes/{-$locale}/terminos'
+import { Route as Char123LocaleChar125PrivacidadRouteImport } from './routes/{-$locale}/privacidad'
+import { Route as Char123LocaleChar125ServiciosTiendasOnlineRouteImport } from './routes/{-$locale}/servicios/tiendas-online'
+import { Route as Char123LocaleChar125ServiciosSistemasDeInventarioRouteImport } from './routes/{-$locale}/servicios/sistemas-de-inventario'
+import { Route as Char123LocaleChar125ServiciosSistemasDeFacturacionRouteImport } from './routes/{-$locale}/servicios/sistemas-de-facturacion'
+import { Route as Char123LocaleChar125ServiciosLandingPagesRouteImport } from './routes/{-$locale}/servicios/landing-pages'
+import { Route as Char123LocaleChar125ServiciosDesarrolloWebRouteImport } from './routes/{-$locale}/servicios/desarrollo-web'
+import { Route as Char123LocaleChar125ServiciosAutomatizacionDeProcesosRouteImport } from './routes/{-$locale}/servicios/automatizacion-de-procesos'
+import { Route as Char123LocaleChar125ParaTiendasRouteImport } from './routes/{-$locale}/para/tiendas'
+import { Route as Char123LocaleChar125ParaRestaurantesRouteImport } from './routes/{-$locale}/para/restaurantes'
+import { Route as Char123LocaleChar125ParaInmobiliariasRouteImport } from './routes/{-$locale}/para/inmobiliarias'
+import { Route as Char123LocaleChar125ParaClinicasRouteImport } from './routes/{-$locale}/para/clinicas'
 
-const TerminosRoute = TerminosRouteImport.update({
-  id: '/terminos',
-  path: '/terminos',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PrivacidadRoute = PrivacidadRouteImport.update({
-  id: '/privacidad',
-  path: '/privacidad',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ServiciosTiendasOnlineRoute = ServiciosTiendasOnlineRouteImport.update({
-  id: '/servicios/tiendas-online',
-  path: '/servicios/tiendas-online',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ServiciosSistemasDeInventarioRoute =
-  ServiciosSistemasDeInventarioRouteImport.update({
+const Char123LocaleChar125RouteRoute =
+  Char123LocaleChar125RouteRouteImport.update({
+    id: '/{-$locale}',
+    path: '/{-$locale}',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const Char123LocaleChar125IndexRoute =
+  Char123LocaleChar125IndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => Char123LocaleChar125RouteRoute,
+  } as any)
+const Char123LocaleChar125TerminosRoute =
+  Char123LocaleChar125TerminosRouteImport.update({
+    id: '/terminos',
+    path: '/terminos',
+    getParentRoute: () => Char123LocaleChar125RouteRoute,
+  } as any)
+const Char123LocaleChar125PrivacidadRoute =
+  Char123LocaleChar125PrivacidadRouteImport.update({
+    id: '/privacidad',
+    path: '/privacidad',
+    getParentRoute: () => Char123LocaleChar125RouteRoute,
+  } as any)
+const Char123LocaleChar125ServiciosTiendasOnlineRoute =
+  Char123LocaleChar125ServiciosTiendasOnlineRouteImport.update({
+    id: '/servicios/tiendas-online',
+    path: '/servicios/tiendas-online',
+    getParentRoute: () => Char123LocaleChar125RouteRoute,
+  } as any)
+const Char123LocaleChar125ServiciosSistemasDeInventarioRoute =
+  Char123LocaleChar125ServiciosSistemasDeInventarioRouteImport.update({
     id: '/servicios/sistemas-de-inventario',
     path: '/servicios/sistemas-de-inventario',
-    getParentRoute: () => rootRouteImport,
+    getParentRoute: () => Char123LocaleChar125RouteRoute,
   } as any)
-const ServiciosSistemasDeFacturacionRoute =
-  ServiciosSistemasDeFacturacionRouteImport.update({
+const Char123LocaleChar125ServiciosSistemasDeFacturacionRoute =
+  Char123LocaleChar125ServiciosSistemasDeFacturacionRouteImport.update({
     id: '/servicios/sistemas-de-facturacion',
     path: '/servicios/sistemas-de-facturacion',
-    getParentRoute: () => rootRouteImport,
+    getParentRoute: () => Char123LocaleChar125RouteRoute,
   } as any)
-const ServiciosLandingPagesRoute = ServiciosLandingPagesRouteImport.update({
-  id: '/servicios/landing-pages',
-  path: '/servicios/landing-pages',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ServiciosDesarrolloWebRoute = ServiciosDesarrolloWebRouteImport.update({
-  id: '/servicios/desarrollo-web',
-  path: '/servicios/desarrollo-web',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ServiciosAutomatizacionDeProcesosRoute =
-  ServiciosAutomatizacionDeProcesosRouteImport.update({
+const Char123LocaleChar125ServiciosLandingPagesRoute =
+  Char123LocaleChar125ServiciosLandingPagesRouteImport.update({
+    id: '/servicios/landing-pages',
+    path: '/servicios/landing-pages',
+    getParentRoute: () => Char123LocaleChar125RouteRoute,
+  } as any)
+const Char123LocaleChar125ServiciosDesarrolloWebRoute =
+  Char123LocaleChar125ServiciosDesarrolloWebRouteImport.update({
+    id: '/servicios/desarrollo-web',
+    path: '/servicios/desarrollo-web',
+    getParentRoute: () => Char123LocaleChar125RouteRoute,
+  } as any)
+const Char123LocaleChar125ServiciosAutomatizacionDeProcesosRoute =
+  Char123LocaleChar125ServiciosAutomatizacionDeProcesosRouteImport.update({
     id: '/servicios/automatizacion-de-procesos',
     path: '/servicios/automatizacion-de-procesos',
-    getParentRoute: () => rootRouteImport,
+    getParentRoute: () => Char123LocaleChar125RouteRoute,
   } as any)
-const ParaTiendasRoute = ParaTiendasRouteImport.update({
-  id: '/para/tiendas',
-  path: '/para/tiendas',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ParaRestaurantesRoute = ParaRestaurantesRouteImport.update({
-  id: '/para/restaurantes',
-  path: '/para/restaurantes',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ParaInmobiliariasRoute = ParaInmobiliariasRouteImport.update({
-  id: '/para/inmobiliarias',
-  path: '/para/inmobiliarias',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ParaClinicasRoute = ParaClinicasRouteImport.update({
-  id: '/para/clinicas',
-  path: '/para/clinicas',
-  getParentRoute: () => rootRouteImport,
-} as any)
+const Char123LocaleChar125ParaTiendasRoute =
+  Char123LocaleChar125ParaTiendasRouteImport.update({
+    id: '/para/tiendas',
+    path: '/para/tiendas',
+    getParentRoute: () => Char123LocaleChar125RouteRoute,
+  } as any)
+const Char123LocaleChar125ParaRestaurantesRoute =
+  Char123LocaleChar125ParaRestaurantesRouteImport.update({
+    id: '/para/restaurantes',
+    path: '/para/restaurantes',
+    getParentRoute: () => Char123LocaleChar125RouteRoute,
+  } as any)
+const Char123LocaleChar125ParaInmobiliariasRoute =
+  Char123LocaleChar125ParaInmobiliariasRouteImport.update({
+    id: '/para/inmobiliarias',
+    path: '/para/inmobiliarias',
+    getParentRoute: () => Char123LocaleChar125RouteRoute,
+  } as any)
+const Char123LocaleChar125ParaClinicasRoute =
+  Char123LocaleChar125ParaClinicasRouteImport.update({
+    id: '/para/clinicas',
+    path: '/para/clinicas',
+    getParentRoute: () => Char123LocaleChar125RouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof IndexRoute
-  '/privacidad': typeof PrivacidadRoute
-  '/terminos': typeof TerminosRoute
-  '/para/clinicas': typeof ParaClinicasRoute
-  '/para/inmobiliarias': typeof ParaInmobiliariasRoute
-  '/para/restaurantes': typeof ParaRestaurantesRoute
-  '/para/tiendas': typeof ParaTiendasRoute
-  '/servicios/automatizacion-de-procesos': typeof ServiciosAutomatizacionDeProcesosRoute
-  '/servicios/desarrollo-web': typeof ServiciosDesarrolloWebRoute
-  '/servicios/landing-pages': typeof ServiciosLandingPagesRoute
-  '/servicios/sistemas-de-facturacion': typeof ServiciosSistemasDeFacturacionRoute
-  '/servicios/sistemas-de-inventario': typeof ServiciosSistemasDeInventarioRoute
-  '/servicios/tiendas-online': typeof ServiciosTiendasOnlineRoute
+  '/{-$locale}': typeof Char123LocaleChar125RouteRouteWithChildren
+  '/{-$locale}/privacidad': typeof Char123LocaleChar125PrivacidadRoute
+  '/{-$locale}/terminos': typeof Char123LocaleChar125TerminosRoute
+  '/{-$locale}/': typeof Char123LocaleChar125IndexRoute
+  '/{-$locale}/para/clinicas': typeof Char123LocaleChar125ParaClinicasRoute
+  '/{-$locale}/para/inmobiliarias': typeof Char123LocaleChar125ParaInmobiliariasRoute
+  '/{-$locale}/para/restaurantes': typeof Char123LocaleChar125ParaRestaurantesRoute
+  '/{-$locale}/para/tiendas': typeof Char123LocaleChar125ParaTiendasRoute
+  '/{-$locale}/servicios/automatizacion-de-procesos': typeof Char123LocaleChar125ServiciosAutomatizacionDeProcesosRoute
+  '/{-$locale}/servicios/desarrollo-web': typeof Char123LocaleChar125ServiciosDesarrolloWebRoute
+  '/{-$locale}/servicios/landing-pages': typeof Char123LocaleChar125ServiciosLandingPagesRoute
+  '/{-$locale}/servicios/sistemas-de-facturacion': typeof Char123LocaleChar125ServiciosSistemasDeFacturacionRoute
+  '/{-$locale}/servicios/sistemas-de-inventario': typeof Char123LocaleChar125ServiciosSistemasDeInventarioRoute
+  '/{-$locale}/servicios/tiendas-online': typeof Char123LocaleChar125ServiciosTiendasOnlineRoute
 }
 export interface FileRoutesByTo {
-  '/': typeof IndexRoute
-  '/privacidad': typeof PrivacidadRoute
-  '/terminos': typeof TerminosRoute
-  '/para/clinicas': typeof ParaClinicasRoute
-  '/para/inmobiliarias': typeof ParaInmobiliariasRoute
-  '/para/restaurantes': typeof ParaRestaurantesRoute
-  '/para/tiendas': typeof ParaTiendasRoute
-  '/servicios/automatizacion-de-procesos': typeof ServiciosAutomatizacionDeProcesosRoute
-  '/servicios/desarrollo-web': typeof ServiciosDesarrolloWebRoute
-  '/servicios/landing-pages': typeof ServiciosLandingPagesRoute
-  '/servicios/sistemas-de-facturacion': typeof ServiciosSistemasDeFacturacionRoute
-  '/servicios/sistemas-de-inventario': typeof ServiciosSistemasDeInventarioRoute
-  '/servicios/tiendas-online': typeof ServiciosTiendasOnlineRoute
+  '/{-$locale}/privacidad': typeof Char123LocaleChar125PrivacidadRoute
+  '/{-$locale}/terminos': typeof Char123LocaleChar125TerminosRoute
+  '/{-$locale}': typeof Char123LocaleChar125IndexRoute
+  '/{-$locale}/para/clinicas': typeof Char123LocaleChar125ParaClinicasRoute
+  '/{-$locale}/para/inmobiliarias': typeof Char123LocaleChar125ParaInmobiliariasRoute
+  '/{-$locale}/para/restaurantes': typeof Char123LocaleChar125ParaRestaurantesRoute
+  '/{-$locale}/para/tiendas': typeof Char123LocaleChar125ParaTiendasRoute
+  '/{-$locale}/servicios/automatizacion-de-procesos': typeof Char123LocaleChar125ServiciosAutomatizacionDeProcesosRoute
+  '/{-$locale}/servicios/desarrollo-web': typeof Char123LocaleChar125ServiciosDesarrolloWebRoute
+  '/{-$locale}/servicios/landing-pages': typeof Char123LocaleChar125ServiciosLandingPagesRoute
+  '/{-$locale}/servicios/sistemas-de-facturacion': typeof Char123LocaleChar125ServiciosSistemasDeFacturacionRoute
+  '/{-$locale}/servicios/sistemas-de-inventario': typeof Char123LocaleChar125ServiciosSistemasDeInventarioRoute
+  '/{-$locale}/servicios/tiendas-online': typeof Char123LocaleChar125ServiciosTiendasOnlineRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
-  '/': typeof IndexRoute
-  '/privacidad': typeof PrivacidadRoute
-  '/terminos': typeof TerminosRoute
-  '/para/clinicas': typeof ParaClinicasRoute
-  '/para/inmobiliarias': typeof ParaInmobiliariasRoute
-  '/para/restaurantes': typeof ParaRestaurantesRoute
-  '/para/tiendas': typeof ParaTiendasRoute
-  '/servicios/automatizacion-de-procesos': typeof ServiciosAutomatizacionDeProcesosRoute
-  '/servicios/desarrollo-web': typeof ServiciosDesarrolloWebRoute
-  '/servicios/landing-pages': typeof ServiciosLandingPagesRoute
-  '/servicios/sistemas-de-facturacion': typeof ServiciosSistemasDeFacturacionRoute
-  '/servicios/sistemas-de-inventario': typeof ServiciosSistemasDeInventarioRoute
-  '/servicios/tiendas-online': typeof ServiciosTiendasOnlineRoute
+  '/{-$locale}': typeof Char123LocaleChar125RouteRouteWithChildren
+  '/{-$locale}/privacidad': typeof Char123LocaleChar125PrivacidadRoute
+  '/{-$locale}/terminos': typeof Char123LocaleChar125TerminosRoute
+  '/{-$locale}/': typeof Char123LocaleChar125IndexRoute
+  '/{-$locale}/para/clinicas': typeof Char123LocaleChar125ParaClinicasRoute
+  '/{-$locale}/para/inmobiliarias': typeof Char123LocaleChar125ParaInmobiliariasRoute
+  '/{-$locale}/para/restaurantes': typeof Char123LocaleChar125ParaRestaurantesRoute
+  '/{-$locale}/para/tiendas': typeof Char123LocaleChar125ParaTiendasRoute
+  '/{-$locale}/servicios/automatizacion-de-procesos': typeof Char123LocaleChar125ServiciosAutomatizacionDeProcesosRoute
+  '/{-$locale}/servicios/desarrollo-web': typeof Char123LocaleChar125ServiciosDesarrolloWebRoute
+  '/{-$locale}/servicios/landing-pages': typeof Char123LocaleChar125ServiciosLandingPagesRoute
+  '/{-$locale}/servicios/sistemas-de-facturacion': typeof Char123LocaleChar125ServiciosSistemasDeFacturacionRoute
+  '/{-$locale}/servicios/sistemas-de-inventario': typeof Char123LocaleChar125ServiciosSistemasDeInventarioRoute
+  '/{-$locale}/servicios/tiendas-online': typeof Char123LocaleChar125ServiciosTiendasOnlineRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    | '/'
-    | '/privacidad'
-    | '/terminos'
-    | '/para/clinicas'
-    | '/para/inmobiliarias'
-    | '/para/restaurantes'
-    | '/para/tiendas'
-    | '/servicios/automatizacion-de-procesos'
-    | '/servicios/desarrollo-web'
-    | '/servicios/landing-pages'
-    | '/servicios/sistemas-de-facturacion'
-    | '/servicios/sistemas-de-inventario'
-    | '/servicios/tiendas-online'
+    | '/{-$locale}'
+    | '/{-$locale}/privacidad'
+    | '/{-$locale}/terminos'
+    | '/{-$locale}/'
+    | '/{-$locale}/para/clinicas'
+    | '/{-$locale}/para/inmobiliarias'
+    | '/{-$locale}/para/restaurantes'
+    | '/{-$locale}/para/tiendas'
+    | '/{-$locale}/servicios/automatizacion-de-procesos'
+    | '/{-$locale}/servicios/desarrollo-web'
+    | '/{-$locale}/servicios/landing-pages'
+    | '/{-$locale}/servicios/sistemas-de-facturacion'
+    | '/{-$locale}/servicios/sistemas-de-inventario'
+    | '/{-$locale}/servicios/tiendas-online'
   fileRoutesByTo: FileRoutesByTo
   to:
-    | '/'
-    | '/privacidad'
-    | '/terminos'
-    | '/para/clinicas'
-    | '/para/inmobiliarias'
-    | '/para/restaurantes'
-    | '/para/tiendas'
-    | '/servicios/automatizacion-de-procesos'
-    | '/servicios/desarrollo-web'
-    | '/servicios/landing-pages'
-    | '/servicios/sistemas-de-facturacion'
-    | '/servicios/sistemas-de-inventario'
-    | '/servicios/tiendas-online'
+    | '/{-$locale}/privacidad'
+    | '/{-$locale}/terminos'
+    | '/{-$locale}'
+    | '/{-$locale}/para/clinicas'
+    | '/{-$locale}/para/inmobiliarias'
+    | '/{-$locale}/para/restaurantes'
+    | '/{-$locale}/para/tiendas'
+    | '/{-$locale}/servicios/automatizacion-de-procesos'
+    | '/{-$locale}/servicios/desarrollo-web'
+    | '/{-$locale}/servicios/landing-pages'
+    | '/{-$locale}/servicios/sistemas-de-facturacion'
+    | '/{-$locale}/servicios/sistemas-de-inventario'
+    | '/{-$locale}/servicios/tiendas-online'
   id:
     | '__root__'
-    | '/'
-    | '/privacidad'
-    | '/terminos'
-    | '/para/clinicas'
-    | '/para/inmobiliarias'
-    | '/para/restaurantes'
-    | '/para/tiendas'
-    | '/servicios/automatizacion-de-procesos'
-    | '/servicios/desarrollo-web'
-    | '/servicios/landing-pages'
-    | '/servicios/sistemas-de-facturacion'
-    | '/servicios/sistemas-de-inventario'
-    | '/servicios/tiendas-online'
+    | '/{-$locale}'
+    | '/{-$locale}/privacidad'
+    | '/{-$locale}/terminos'
+    | '/{-$locale}/'
+    | '/{-$locale}/para/clinicas'
+    | '/{-$locale}/para/inmobiliarias'
+    | '/{-$locale}/para/restaurantes'
+    | '/{-$locale}/para/tiendas'
+    | '/{-$locale}/servicios/automatizacion-de-procesos'
+    | '/{-$locale}/servicios/desarrollo-web'
+    | '/{-$locale}/servicios/landing-pages'
+    | '/{-$locale}/servicios/sistemas-de-facturacion'
+    | '/{-$locale}/servicios/sistemas-de-inventario'
+    | '/{-$locale}/servicios/tiendas-online'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  IndexRoute: typeof IndexRoute
-  PrivacidadRoute: typeof PrivacidadRoute
-  TerminosRoute: typeof TerminosRoute
-  ParaClinicasRoute: typeof ParaClinicasRoute
-  ParaInmobiliariasRoute: typeof ParaInmobiliariasRoute
-  ParaRestaurantesRoute: typeof ParaRestaurantesRoute
-  ParaTiendasRoute: typeof ParaTiendasRoute
-  ServiciosAutomatizacionDeProcesosRoute: typeof ServiciosAutomatizacionDeProcesosRoute
-  ServiciosDesarrolloWebRoute: typeof ServiciosDesarrolloWebRoute
-  ServiciosLandingPagesRoute: typeof ServiciosLandingPagesRoute
-  ServiciosSistemasDeFacturacionRoute: typeof ServiciosSistemasDeFacturacionRoute
-  ServiciosSistemasDeInventarioRoute: typeof ServiciosSistemasDeInventarioRoute
-  ServiciosTiendasOnlineRoute: typeof ServiciosTiendasOnlineRoute
+  Char123LocaleChar125RouteRoute: typeof Char123LocaleChar125RouteRouteWithChildren
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/terminos': {
-      id: '/terminos'
-      path: '/terminos'
-      fullPath: '/terminos'
-      preLoaderRoute: typeof TerminosRouteImport
+    '/{-$locale}': {
+      id: '/{-$locale}'
+      path: '/{-$locale}'
+      fullPath: '/{-$locale}'
+      preLoaderRoute: typeof Char123LocaleChar125RouteRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/privacidad': {
-      id: '/privacidad'
-      path: '/privacidad'
-      fullPath: '/privacidad'
-      preLoaderRoute: typeof PrivacidadRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/': {
-      id: '/'
+    '/{-$locale}/': {
+      id: '/{-$locale}/'
       path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
+      fullPath: '/{-$locale}/'
+      preLoaderRoute: typeof Char123LocaleChar125IndexRouteImport
+      parentRoute: typeof Char123LocaleChar125RouteRoute
     }
-    '/servicios/tiendas-online': {
-      id: '/servicios/tiendas-online'
+    '/{-$locale}/terminos': {
+      id: '/{-$locale}/terminos'
+      path: '/terminos'
+      fullPath: '/{-$locale}/terminos'
+      preLoaderRoute: typeof Char123LocaleChar125TerminosRouteImport
+      parentRoute: typeof Char123LocaleChar125RouteRoute
+    }
+    '/{-$locale}/privacidad': {
+      id: '/{-$locale}/privacidad'
+      path: '/privacidad'
+      fullPath: '/{-$locale}/privacidad'
+      preLoaderRoute: typeof Char123LocaleChar125PrivacidadRouteImport
+      parentRoute: typeof Char123LocaleChar125RouteRoute
+    }
+    '/{-$locale}/servicios/tiendas-online': {
+      id: '/{-$locale}/servicios/tiendas-online'
       path: '/servicios/tiendas-online'
-      fullPath: '/servicios/tiendas-online'
-      preLoaderRoute: typeof ServiciosTiendasOnlineRouteImport
-      parentRoute: typeof rootRouteImport
+      fullPath: '/{-$locale}/servicios/tiendas-online'
+      preLoaderRoute: typeof Char123LocaleChar125ServiciosTiendasOnlineRouteImport
+      parentRoute: typeof Char123LocaleChar125RouteRoute
     }
-    '/servicios/sistemas-de-inventario': {
-      id: '/servicios/sistemas-de-inventario'
+    '/{-$locale}/servicios/sistemas-de-inventario': {
+      id: '/{-$locale}/servicios/sistemas-de-inventario'
       path: '/servicios/sistemas-de-inventario'
-      fullPath: '/servicios/sistemas-de-inventario'
-      preLoaderRoute: typeof ServiciosSistemasDeInventarioRouteImport
-      parentRoute: typeof rootRouteImport
+      fullPath: '/{-$locale}/servicios/sistemas-de-inventario'
+      preLoaderRoute: typeof Char123LocaleChar125ServiciosSistemasDeInventarioRouteImport
+      parentRoute: typeof Char123LocaleChar125RouteRoute
     }
-    '/servicios/sistemas-de-facturacion': {
-      id: '/servicios/sistemas-de-facturacion'
+    '/{-$locale}/servicios/sistemas-de-facturacion': {
+      id: '/{-$locale}/servicios/sistemas-de-facturacion'
       path: '/servicios/sistemas-de-facturacion'
-      fullPath: '/servicios/sistemas-de-facturacion'
-      preLoaderRoute: typeof ServiciosSistemasDeFacturacionRouteImport
-      parentRoute: typeof rootRouteImport
+      fullPath: '/{-$locale}/servicios/sistemas-de-facturacion'
+      preLoaderRoute: typeof Char123LocaleChar125ServiciosSistemasDeFacturacionRouteImport
+      parentRoute: typeof Char123LocaleChar125RouteRoute
     }
-    '/servicios/landing-pages': {
-      id: '/servicios/landing-pages'
+    '/{-$locale}/servicios/landing-pages': {
+      id: '/{-$locale}/servicios/landing-pages'
       path: '/servicios/landing-pages'
-      fullPath: '/servicios/landing-pages'
-      preLoaderRoute: typeof ServiciosLandingPagesRouteImport
-      parentRoute: typeof rootRouteImport
+      fullPath: '/{-$locale}/servicios/landing-pages'
+      preLoaderRoute: typeof Char123LocaleChar125ServiciosLandingPagesRouteImport
+      parentRoute: typeof Char123LocaleChar125RouteRoute
     }
-    '/servicios/desarrollo-web': {
-      id: '/servicios/desarrollo-web'
+    '/{-$locale}/servicios/desarrollo-web': {
+      id: '/{-$locale}/servicios/desarrollo-web'
       path: '/servicios/desarrollo-web'
-      fullPath: '/servicios/desarrollo-web'
-      preLoaderRoute: typeof ServiciosDesarrolloWebRouteImport
-      parentRoute: typeof rootRouteImport
+      fullPath: '/{-$locale}/servicios/desarrollo-web'
+      preLoaderRoute: typeof Char123LocaleChar125ServiciosDesarrolloWebRouteImport
+      parentRoute: typeof Char123LocaleChar125RouteRoute
     }
-    '/servicios/automatizacion-de-procesos': {
-      id: '/servicios/automatizacion-de-procesos'
+    '/{-$locale}/servicios/automatizacion-de-procesos': {
+      id: '/{-$locale}/servicios/automatizacion-de-procesos'
       path: '/servicios/automatizacion-de-procesos'
-      fullPath: '/servicios/automatizacion-de-procesos'
-      preLoaderRoute: typeof ServiciosAutomatizacionDeProcesosRouteImport
-      parentRoute: typeof rootRouteImport
+      fullPath: '/{-$locale}/servicios/automatizacion-de-procesos'
+      preLoaderRoute: typeof Char123LocaleChar125ServiciosAutomatizacionDeProcesosRouteImport
+      parentRoute: typeof Char123LocaleChar125RouteRoute
     }
-    '/para/tiendas': {
-      id: '/para/tiendas'
+    '/{-$locale}/para/tiendas': {
+      id: '/{-$locale}/para/tiendas'
       path: '/para/tiendas'
-      fullPath: '/para/tiendas'
-      preLoaderRoute: typeof ParaTiendasRouteImport
-      parentRoute: typeof rootRouteImport
+      fullPath: '/{-$locale}/para/tiendas'
+      preLoaderRoute: typeof Char123LocaleChar125ParaTiendasRouteImport
+      parentRoute: typeof Char123LocaleChar125RouteRoute
     }
-    '/para/restaurantes': {
-      id: '/para/restaurantes'
+    '/{-$locale}/para/restaurantes': {
+      id: '/{-$locale}/para/restaurantes'
       path: '/para/restaurantes'
-      fullPath: '/para/restaurantes'
-      preLoaderRoute: typeof ParaRestaurantesRouteImport
-      parentRoute: typeof rootRouteImport
+      fullPath: '/{-$locale}/para/restaurantes'
+      preLoaderRoute: typeof Char123LocaleChar125ParaRestaurantesRouteImport
+      parentRoute: typeof Char123LocaleChar125RouteRoute
     }
-    '/para/inmobiliarias': {
-      id: '/para/inmobiliarias'
+    '/{-$locale}/para/inmobiliarias': {
+      id: '/{-$locale}/para/inmobiliarias'
       path: '/para/inmobiliarias'
-      fullPath: '/para/inmobiliarias'
-      preLoaderRoute: typeof ParaInmobiliariasRouteImport
-      parentRoute: typeof rootRouteImport
+      fullPath: '/{-$locale}/para/inmobiliarias'
+      preLoaderRoute: typeof Char123LocaleChar125ParaInmobiliariasRouteImport
+      parentRoute: typeof Char123LocaleChar125RouteRoute
     }
-    '/para/clinicas': {
-      id: '/para/clinicas'
+    '/{-$locale}/para/clinicas': {
+      id: '/{-$locale}/para/clinicas'
       path: '/para/clinicas'
-      fullPath: '/para/clinicas'
-      preLoaderRoute: typeof ParaClinicasRouteImport
-      parentRoute: typeof rootRouteImport
+      fullPath: '/{-$locale}/para/clinicas'
+      preLoaderRoute: typeof Char123LocaleChar125ParaClinicasRouteImport
+      parentRoute: typeof Char123LocaleChar125RouteRoute
     }
   }
 }
 
+interface Char123LocaleChar125RouteRouteChildren {
+  Char123LocaleChar125PrivacidadRoute: typeof Char123LocaleChar125PrivacidadRoute
+  Char123LocaleChar125TerminosRoute: typeof Char123LocaleChar125TerminosRoute
+  Char123LocaleChar125IndexRoute: typeof Char123LocaleChar125IndexRoute
+  Char123LocaleChar125ParaClinicasRoute: typeof Char123LocaleChar125ParaClinicasRoute
+  Char123LocaleChar125ParaInmobiliariasRoute: typeof Char123LocaleChar125ParaInmobiliariasRoute
+  Char123LocaleChar125ParaRestaurantesRoute: typeof Char123LocaleChar125ParaRestaurantesRoute
+  Char123LocaleChar125ParaTiendasRoute: typeof Char123LocaleChar125ParaTiendasRoute
+  Char123LocaleChar125ServiciosAutomatizacionDeProcesosRoute: typeof Char123LocaleChar125ServiciosAutomatizacionDeProcesosRoute
+  Char123LocaleChar125ServiciosDesarrolloWebRoute: typeof Char123LocaleChar125ServiciosDesarrolloWebRoute
+  Char123LocaleChar125ServiciosLandingPagesRoute: typeof Char123LocaleChar125ServiciosLandingPagesRoute
+  Char123LocaleChar125ServiciosSistemasDeFacturacionRoute: typeof Char123LocaleChar125ServiciosSistemasDeFacturacionRoute
+  Char123LocaleChar125ServiciosSistemasDeInventarioRoute: typeof Char123LocaleChar125ServiciosSistemasDeInventarioRoute
+  Char123LocaleChar125ServiciosTiendasOnlineRoute: typeof Char123LocaleChar125ServiciosTiendasOnlineRoute
+}
+
+const Char123LocaleChar125RouteRouteChildren: Char123LocaleChar125RouteRouteChildren =
+  {
+    Char123LocaleChar125PrivacidadRoute: Char123LocaleChar125PrivacidadRoute,
+    Char123LocaleChar125TerminosRoute: Char123LocaleChar125TerminosRoute,
+    Char123LocaleChar125IndexRoute: Char123LocaleChar125IndexRoute,
+    Char123LocaleChar125ParaClinicasRoute:
+      Char123LocaleChar125ParaClinicasRoute,
+    Char123LocaleChar125ParaInmobiliariasRoute:
+      Char123LocaleChar125ParaInmobiliariasRoute,
+    Char123LocaleChar125ParaRestaurantesRoute:
+      Char123LocaleChar125ParaRestaurantesRoute,
+    Char123LocaleChar125ParaTiendasRoute: Char123LocaleChar125ParaTiendasRoute,
+    Char123LocaleChar125ServiciosAutomatizacionDeProcesosRoute:
+      Char123LocaleChar125ServiciosAutomatizacionDeProcesosRoute,
+    Char123LocaleChar125ServiciosDesarrolloWebRoute:
+      Char123LocaleChar125ServiciosDesarrolloWebRoute,
+    Char123LocaleChar125ServiciosLandingPagesRoute:
+      Char123LocaleChar125ServiciosLandingPagesRoute,
+    Char123LocaleChar125ServiciosSistemasDeFacturacionRoute:
+      Char123LocaleChar125ServiciosSistemasDeFacturacionRoute,
+    Char123LocaleChar125ServiciosSistemasDeInventarioRoute:
+      Char123LocaleChar125ServiciosSistemasDeInventarioRoute,
+    Char123LocaleChar125ServiciosTiendasOnlineRoute:
+      Char123LocaleChar125ServiciosTiendasOnlineRoute,
+  }
+
+const Char123LocaleChar125RouteRouteWithChildren =
+  Char123LocaleChar125RouteRoute._addFileChildren(
+    Char123LocaleChar125RouteRouteChildren,
+  )
+
 const rootRouteChildren: RootRouteChildren = {
-  IndexRoute: IndexRoute,
-  PrivacidadRoute: PrivacidadRoute,
-  TerminosRoute: TerminosRoute,
-  ParaClinicasRoute: ParaClinicasRoute,
-  ParaInmobiliariasRoute: ParaInmobiliariasRoute,
-  ParaRestaurantesRoute: ParaRestaurantesRoute,
-  ParaTiendasRoute: ParaTiendasRoute,
-  ServiciosAutomatizacionDeProcesosRoute:
-    ServiciosAutomatizacionDeProcesosRoute,
-  ServiciosDesarrolloWebRoute: ServiciosDesarrolloWebRoute,
-  ServiciosLandingPagesRoute: ServiciosLandingPagesRoute,
-  ServiciosSistemasDeFacturacionRoute: ServiciosSistemasDeFacturacionRoute,
-  ServiciosSistemasDeInventarioRoute: ServiciosSistemasDeInventarioRoute,
-  ServiciosTiendasOnlineRoute: ServiciosTiendasOnlineRoute,
+  Char123LocaleChar125RouteRoute: Char123LocaleChar125RouteRouteWithChildren,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
