@@ -2,7 +2,8 @@ import { useEffect, useId, useRef, useState } from "react";
 import type { FocusEvent } from "react";
 import { Pause, Play } from "lucide-react";
 import { FOCUS_RING, trackEvent } from "../../lib/site";
-import { HERO_DEMOS, HERO_DEMO_KEYS } from "../../lib/hero-demo-data";
+import { getHeroDemo, HERO_DEMO_KEYS } from "../../lib/hero-demo-data";
+import { useLocale, type Localized } from "../../lib/i18n";
 import { RestaurantDemo } from "./RestaurantDemo";
 import { StoreDemo } from "./StoreDemo";
 import { ClinicDemo } from "./ClinicDemo";
@@ -11,7 +12,29 @@ import "./hero-demo.css";
 
 const DEMO_COMPONENTS = [RestaurantDemo, StoreDemo, ClinicDemo, RealEstateDemo];
 
+const es = {
+  question: "¿Qué negocio tienes?",
+  fictional: "Ejemplo ficticio",
+  resumeLabel: "Reanudar el cambio automático de ejemplos",
+  pauseLabel: "Pausar el cambio automático de ejemplos",
+  resume: "Reanudar",
+  pause: "Pausar",
+};
+const COPY: Localized<typeof es> = {
+  es,
+  en: {
+    question: "What kind of business do you have?",
+    fictional: "Fictional example",
+    resumeLabel: "Resume automatic example rotation",
+    pauseLabel: "Pause automatic example rotation",
+    resume: "Resume",
+    pause: "Pause",
+  },
+};
+
 export function HeroDemo() {
+  const locale = useLocale();
+  const t = COPY[locale];
   const id = useId();
   const [active, setActive] = useState(0);
   const [userPaused, setUserPaused] = useState(false);
@@ -20,7 +43,7 @@ export function HeroDemo() {
   const [pageHidden, setPageHidden] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
-  const data = HERO_DEMOS[HERO_DEMO_KEYS[active]];
+  const data = getHeroDemo(HERO_DEMO_KEYS[active], locale);
 
   useEffect(() => {
     const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -69,7 +92,7 @@ export function HeroDemo() {
       }}
     >
       <p className="text-caption font-semibold text-muted-foreground" id={`${id}-label`}>
-        ¿Qué negocio tienes?
+        {t.question}
       </p>
       <div
         className="mt-2.5 flex flex-wrap gap-2"
@@ -114,21 +137,17 @@ export function HeroDemo() {
               select(next, true);
             }}
           >
-            {HERO_DEMOS[key].label}
+            {getHeroDemo(key, locale).label}
           </button>
         ))}
       </div>
       <div className="mt-3 flex items-center justify-between gap-2 text-caption text-muted-foreground">
-        <span>Ejemplo ficticio</span>
+        <span>{t.fictional}</span>
         {!reducedMotion && (
           <button
             type="button"
             className={`inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full border border-hairline px-3 text-brand transition-colors hover:bg-brand-soft motion-reduce:transition-none ${FOCUS_RING}`}
-            aria-label={
-              userPaused
-                ? "Reanudar el cambio automático de ejemplos"
-                : "Pausar el cambio automático de ejemplos"
-            }
+            aria-label={userPaused ? t.resumeLabel : t.pauseLabel}
             onClick={() => setUserPaused((value) => !value)}
           >
             {userPaused ? (
@@ -136,7 +155,7 @@ export function HeroDemo() {
             ) : (
               <Pause size={14} aria-hidden="true" />
             )}
-            {userPaused ? "Reanudar" : "Pausar"}
+            {userPaused ? t.resume : t.pause}
           </button>
         )}
       </div>
@@ -149,7 +168,7 @@ export function HeroDemo() {
         </div>
         <div className="screen">
           {HERO_DEMO_KEYS.map((key, index) => {
-            const demo = HERO_DEMOS[key];
+            const demo = getHeroDemo(key, locale);
             const Demo = DEMO_COMPONENTS[index];
             const Logo = demo.logo;
             const visible = index === active;

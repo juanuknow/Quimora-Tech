@@ -515,9 +515,54 @@
   }
 }
 
+/* Split text mask (componente SplitMask). Cada palabra se recorta con su propia
+   máscara; el margen negativo deja respirar descendentes y cursivas. */
+.split-word {
+  display: inline-block;
+  vertical-align: top;
+  clip-path: inset(0 -0.1em -0.15em);
+}
+
+.split-word > span {
+  display: inline-block;
+  translate: 0 110%;
+  transition: translate 650ms var(--ease-out-strong);
+  transition-delay: 0ms;
+}
+
+[data-split-in="true"] .split-word > span {
+  translate: 0 0;
+  transition-delay: calc(var(--i, 0) * 45ms);
+}
+
+/* Sobre el pliegue: animación CSS que corre desde el primer pintado, sin
+   esperar a la hidratación. */
+.split-immediate .split-word > span {
+  translate: 0 0;
+  transition: none;
+  animation: split-rise 650ms var(--ease-out-strong) both;
+  animation-delay: calc(var(--i, 0) * 45ms);
+}
+
+@keyframes split-rise {
+  from {
+    translate: 0 110%;
+  }
+  to {
+    translate: 0 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  .split-word > span,
+  .split-immediate .split-word > span {
+    translate: 0 0;
+    transition: none;
+    animation: none;
   }
 
   /* Es un indicador de posición, no un adorno: se mantiene. Sin este override

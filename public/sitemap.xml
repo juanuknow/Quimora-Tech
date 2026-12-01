@@ -1,80 +1,237 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://quimoratech.com/</loc>
-    <lastmod>2026-11-10</lastmod>
+    <xhtml:link rel="alternate" hreflang="es-CO" href="https://quimoratech.com/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://quimoratech.com/en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://quimoratech.com/"/>
+    <lastmod>2026-11-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://quimoratech.com/en</loc>
+    <xhtml:link rel="alternate" hreflang="es-CO" href="https://quimoratech.com/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://quimoratech.com/en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://quimoratech.com/"/>
+    <lastmod>2026-11-23</lastmod>
     <changefreq>monthly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
     <loc>https://quimoratech.com/servicios/desarrollo-web</loc>
-    <lastmod>2026-11-09</lastmod>
+    <xhtml:link rel="alternate" hreflang="es-CO" href="https://quimoratech.com/servicios/desarrollo-web"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://quimoratech.com/en/servicios/desarrollo-web"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://quimoratech.com/servicios/desarrollo-web"/>
+    <lastmod>2026-11-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://quimoratech.com/en/servicios/desarrollo-web</loc>
+    <xhtml:link rel="alternate" hreflang="es-CO" href="https://quimoratech.com/servicios/desarrollo-web"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://quimoratech.com/en/servicios/desarrollo-web"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://quimoratech.com/servicios/desarrollo-web"/>
+    <lastmod>2026-11-23</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://quimoratech.com/servicios/tiendas-online</loc>
-    <lastmod>2026-11-09</lastmod>
+    <xhtml:link rel="alternate" hreflang="es-CO" href="https://quimoratech.com/servicios/tiendas-online"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://quimoratech.com/en/servicios/tiendas-online"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://quimoratech.com/servicios/tiendas-online"/>
+    <lastmod>2026-11-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://quimoratech.com/en/servicios/tiendas-online</loc>
+    <xhtml:link rel="alternate" hreflang="es-CO" href="https://quimoratech.com/servicios/tiendas-online"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://quimoratech.com/en/servicios/tiendas-online"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://quimoratech.com/servicios/tiendas-online"/>
+    <lastmod>2026-11-23</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://quimoratech.com/servicios/landing-pages</loc>
-    <lastmod>2026-11-09</lastmod>
+    <xhtml:link rel="alternate" hreflang="es-CO" href="https://quimoratech.com/servicios/landing-pages"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://quimoratech.com/en/servicios/landing-pages"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://quimoratech.com/servicios/landing-pages"/>
+    <lastmod>2026-11-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://quimoratech.com/en/servicios/landing-pages</loc>
+    <xhtml:link rel="alternate" hreflang="es-CO" href="https://quimoratech.com/servicios/landing-pages"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://quimoratech.com/en/servicios/landing-pages"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://quimoratech.com/servicios/landing-pages"/>
+    <lastmod>2026-11-23</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://quimoratech.com/servicios/sistemas-de-inventario</loc>
-    <lastmod>2026-11-09</lastmod>
+    <xhtml:link rel="alternate" hreflang="es-CO" href="https://quimoratech.com/servicios/sistemas-de-inventario"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://quimoratech.com/en/servicios/sistemas-de-inventario"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://quimoratech.com/servicios/sistemas-de-inventario"/>
+    <lastmod>2026-11-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://quimoratech.com/en/servicios/sistemas-de-inventario</loc>
+    <xhtml:link rel="alternate" hreflang="es-CO" href="https://quimoratech.com/servicios/sistemas-de-inventario"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://quimoratech.com/en/servicios/sistemas-de-inventario"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://quimoratech.com/servicios/sistemas-de-inventario"/>
+    <lastmod>2026-11-23</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://quimoratech.com/servicios/sistemas-de-facturacion</loc>
-    <lastmod>2026-11-09</lastmod>
+    <xhtml:link rel="alternate" hreflang="es-CO" href="https://quimoratech.com/servicios/sistemas-de-facturacion"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://quimoratech.com/en/servicios/sistemas-de-facturacion"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://quimoratech.com/servicios/sistemas-de-facturacion"/>
+    <lastmod>2026-11-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://quimoratech.com/en/servicios/sistemas-de-facturacion</loc>
+    <xhtml:link rel="alternate" hreflang="es-CO" href="https://quimoratech.com/servicios/sistemas-de-facturacion"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://quimoratech.com/en/servicios/sistemas-de-facturacion"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://quimoratech.com/servicios/sistemas-de-facturacion"/>
+    <lastmod>2026-11-23</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://quimoratech.com/servicios/automatizacion-de-procesos</loc>
-    <lastmod>2026-11-09</lastmod>
+    <xhtml:link rel="alternate" hreflang="es-CO" href="https://quimoratech.com/servicios/automatizacion-de-procesos"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://quimoratech.com/en/servicios/automatizacion-de-procesos"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://quimoratech.com/servicios/automatizacion-de-procesos"/>
+    <lastmod>2026-11-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://quimoratech.com/en/servicios/automatizacion-de-procesos</loc>
+    <xhtml:link rel="alternate" hreflang="es-CO" href="https://quimoratech.com/servicios/automatizacion-de-procesos"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://quimoratech.com/en/servicios/automatizacion-de-procesos"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://quimoratech.com/servicios/automatizacion-de-procesos"/>
+    <lastmod>2026-11-23</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://quimoratech.com/para/restaurantes</loc>
-    <lastmod>2026-11-06</lastmod>
+    <xhtml:link rel="alternate" hreflang="es-CO" href="https://quimoratech.com/para/restaurantes"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://quimoratech.com/en/para/restaurantes"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://quimoratech.com/para/restaurantes"/>
+    <lastmod>2026-11-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://quimoratech.com/en/para/restaurantes</loc>
+    <xhtml:link rel="alternate" hreflang="es-CO" href="https://quimoratech.com/para/restaurantes"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://quimoratech.com/en/para/restaurantes"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://quimoratech.com/para/restaurantes"/>
+    <lastmod>2026-11-23</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://quimoratech.com/para/clinicas</loc>
-    <lastmod>2026-11-06</lastmod>
+    <xhtml:link rel="alternate" hreflang="es-CO" href="https://quimoratech.com/para/clinicas"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://quimoratech.com/en/para/clinicas"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://quimoratech.com/para/clinicas"/>
+    <lastmod>2026-11-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://quimoratech.com/en/para/clinicas</loc>
+    <xhtml:link rel="alternate" hreflang="es-CO" href="https://quimoratech.com/para/clinicas"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://quimoratech.com/en/para/clinicas"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://quimoratech.com/para/clinicas"/>
+    <lastmod>2026-11-23</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://quimoratech.com/para/inmobiliarias</loc>
-    <lastmod>2026-11-06</lastmod>
+    <xhtml:link rel="alternate" hreflang="es-CO" href="https://quimoratech.com/para/inmobiliarias"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://quimoratech.com/en/para/inmobiliarias"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://quimoratech.com/para/inmobiliarias"/>
+    <lastmod>2026-11-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://quimoratech.com/en/para/inmobiliarias</loc>
+    <xhtml:link rel="alternate" hreflang="es-CO" href="https://quimoratech.com/para/inmobiliarias"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://quimoratech.com/en/para/inmobiliarias"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://quimoratech.com/para/inmobiliarias"/>
+    <lastmod>2026-11-23</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://quimoratech.com/para/tiendas</loc>
-    <lastmod>2026-11-06</lastmod>
+    <xhtml:link rel="alternate" hreflang="es-CO" href="https://quimoratech.com/para/tiendas"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://quimoratech.com/en/para/tiendas"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://quimoratech.com/para/tiendas"/>
+    <lastmod>2026-11-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://quimoratech.com/en/para/tiendas</loc>
+    <xhtml:link rel="alternate" hreflang="es-CO" href="https://quimoratech.com/para/tiendas"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://quimoratech.com/en/para/tiendas"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://quimoratech.com/para/tiendas"/>
+    <lastmod>2026-11-23</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://quimoratech.com/privacidad</loc>
-    <lastmod>2026-08-06</lastmod>
+    <xhtml:link rel="alternate" hreflang="es-CO" href="https://quimoratech.com/privacidad"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://quimoratech.com/en/privacidad"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://quimoratech.com/privacidad"/>
+    <lastmod>2026-11-23</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://quimoratech.com/en/privacidad</loc>
+    <xhtml:link rel="alternate" hreflang="es-CO" href="https://quimoratech.com/privacidad"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://quimoratech.com/en/privacidad"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://quimoratech.com/privacidad"/>
+    <lastmod>2026-11-23</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
   </url>
   <url>
     <loc>https://quimoratech.com/terminos</loc>
-    <lastmod>2026-08-06</lastmod>
+    <xhtml:link rel="alternate" hreflang="es-CO" href="https://quimoratech.com/terminos"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://quimoratech.com/en/terminos"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://quimoratech.com/terminos"/>
+    <lastmod>2026-11-23</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://quimoratech.com/en/terminos</loc>
+    <xhtml:link rel="alternate" hreflang="es-CO" href="https://quimoratech.com/terminos"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://quimoratech.com/en/terminos"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://quimoratech.com/terminos"/>
+    <lastmod>2026-11-23</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
   </url>

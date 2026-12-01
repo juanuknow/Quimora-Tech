@@ -1,10 +1,10 @@
-import { BUSINESS_OPTIONS } from "./diagnosis";
+import { BUSINESS_IDS } from "./diagnosis";
 import {
-  GOAL_OPTIONS,
+  GOAL_IDS,
   MAX_SELECTIONS,
-  NEED_OPTIONS,
-  PRIORITY_OPTIONS,
-  SITUATION_OPTIONS,
+  NEED_IDS,
+  PRIORITY_IDS,
+  SITUATION_IDS,
   type CompleteAnswers,
 } from "./diagnosis-engine";
 
@@ -24,17 +24,21 @@ const KEY = "qt:diagnosis-last-answers";
 let memory: CompleteAnswers | null = null;
 const listeners = new Set<() => void>();
 
-function includesId(options: readonly { id: string }[], value: unknown): boolean {
-  return options.some((option) => option.id === value);
+/**
+ * Se guardan identificadores, no etiquetas: el mismo resultado se puede volver
+ * a ver en cualquier idioma.
+ */
+function includesId(ids: readonly string[], value: unknown): boolean {
+  return ids.some((id) => id === value);
 }
 
-function isSelection(options: readonly { id: string }[], value: unknown): boolean {
+function isSelection(ids: readonly string[], value: unknown): boolean {
   return (
     Array.isArray(value) &&
     value.length >= 1 &&
     value.length <= MAX_SELECTIONS &&
     new Set(value).size === value.length &&
-    value.every((item) => includesId(options, item))
+    value.every((item) => includesId(ids, item))
   );
 }
 
@@ -43,11 +47,11 @@ function isCompleteAnswers(value: unknown): value is CompleteAnswers {
   if (typeof value !== "object" || value === null) return false;
   const answers = value as Record<string, unknown>;
   return (
-    includesId(BUSINESS_OPTIONS, answers.business) &&
-    includesId(SITUATION_OPTIONS, answers.situation) &&
-    isSelection(NEED_OPTIONS, answers.needs) &&
-    isSelection(GOAL_OPTIONS, answers.goals) &&
-    includesId(PRIORITY_OPTIONS, answers.priority)
+    includesId(BUSINESS_IDS, answers.business) &&
+    includesId(SITUATION_IDS, answers.situation) &&
+    isSelection(NEED_IDS, answers.needs) &&
+    isSelection(GOAL_IDS, answers.goals) &&
+    includesId(PRIORITY_IDS, answers.priority)
   );
 }
 

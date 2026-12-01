@@ -1,7 +1,10 @@
+import { SplitMask } from "./SplitMask";
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { Mail, Check, MapPin, Clock, Globe } from "lucide-react";
 import { WhatsAppIcon } from "./WhatsAppIcon";
-import { NewTabHint, NEW_TAB_NOTICE } from "./NewTabHint";
+import { NewTabHint } from "./NewTabHint";
+import { useNewTabNotice } from "../lib/new-tab";
+import { localizePath, useLocale, type Localized } from "../lib/i18n";
 import {
   FOCUS_RING,
   CONTACT_EMAIL,
@@ -15,13 +18,112 @@ import {
 } from "../lib/site";
 
 /* -------------------- Contact -------------------- */
-const NEED_OPTIONS = [
-  { value: "web", label: "Página web o landing" },
-  { value: "tienda", label: "Tienda online" },
-  { value: "software", label: "Sistema o software a medida" },
-  { value: "mantenimiento", label: "Mantenimiento de mi web" },
-  { value: "no-se", label: "Aún no lo sé, necesito orientación" },
-] as const satisfies ReadonlyArray<{ value: string; label: string }>;
+const NEED_VALUES = ["web", "tienda", "software", "mantenimiento", "no-se"] as const;
+type NeedValue = (typeof NEED_VALUES)[number];
+
+function isNeedValue(value: string): value is NeedValue {
+  return (NEED_VALUES as readonly string[]).includes(value);
+}
+
+const es = {
+  needs: {
+    web: "Página web o landing",
+    tienda: "Tienda online",
+    software: "Sistema o software a medida",
+    mantenimiento: "Mantenimiento de mi web",
+    "no-se": "Aún no lo sé, necesito orientación",
+  } as Record<NeedValue, string>,
+  errors: {
+    name: "Cuéntanos tu nombre.",
+    contact: "Déjanos un WhatsApp o un correo para responderte.",
+    email: "Ese correo no parece válido.",
+    phone: "Ese número de WhatsApp no parece válido.",
+    need: "Elige la opción que más se parezca a lo que necesitas.",
+  },
+  eyebrow: "Hablemos",
+  title: "Cuéntanos sobre tu proyecto",
+  intro:
+    "Respondemos en menos de 24 horas con una propuesta clara. Sin compromiso y sin lenguaje técnico complicado.",
+  whatsappMessage: "Hola, quiero una consulta gratis",
+  line1: "WhatsApp línea 1",
+  line2: "WhatsApp línea 2",
+  line1Label: "Escribir por WhatsApp, línea 1",
+  line2Label: "Escribir por WhatsApp, línea 2",
+  sentTitle: "¡Mensaje enviado!",
+  sentBody:
+    "Gracias por escribirnos. Te responderemos en menos de 24 horas. Si prefieres, escríbenos directo por WhatsApp y te contestamos al instante.",
+  sendAnother: "Enviar otro mensaje",
+  nameLabel: "Nombre",
+  namePlaceholder: "Tu nombre",
+  businessLabel: "Nombre de tu negocio (opcional)",
+  contactLegend: "¿Cómo te contactamos?",
+  contactHelp: "Déjanos tu WhatsApp, tu correo o ambos.",
+  phoneLabel: "WhatsApp",
+  emailLabel: "Correo",
+  emailPlaceholder: "tu@correo.com",
+  needLabel: "¿Qué necesitas?",
+  needPlaceholder: "Selecciona una opción",
+  messageLabel: "Cuéntanos más (opcional)",
+  messagePlaceholder: "Cuéntanos qué necesitas para tu negocio…",
+  submitError: "No pudimos enviar tu mensaje. Inténtalo de nuevo o escríbenos por WhatsApp.",
+  submitting: "Enviando…",
+  submit: "Enviar consulta",
+  consentStart: "Al enviar aceptas nuestra",
+  consentLink: "Política de Privacidad",
+  consentEnd:
+    "y que te contactemos sobre tu consulta. Utilizamos proveedores tecnológicos para procesarla, como explica la política.",
+};
+const COPY: Localized<typeof es> = {
+  es,
+  en: {
+    needs: {
+      web: "Website or landing page",
+      tienda: "Online store",
+      software: "Custom system or software",
+      mantenimiento: "Maintenance for my website",
+      "no-se": "I'm not sure yet, I need guidance",
+    },
+    errors: {
+      name: "Tell us your name.",
+      contact: "Leave us a WhatsApp number or an email so we can reply.",
+      email: "That email doesn't look valid.",
+      phone: "That WhatsApp number doesn't look valid.",
+      need: "Choose the option closest to what you need.",
+    },
+    eyebrow: "Let's talk",
+    title: "Tell us about your project",
+    intro:
+      "We reply within 24 hours with a clear proposal. No commitment and no complicated technical jargon.",
+    whatsappMessage: "Hi, I'd like a free consultation",
+    line1: "WhatsApp line 1",
+    line2: "WhatsApp line 2",
+    line1Label: "Message us on WhatsApp, line 1",
+    line2Label: "Message us on WhatsApp, line 2",
+    sentTitle: "Message sent!",
+    sentBody:
+      "Thanks for reaching out. We'll reply within 24 hours. If you prefer, message us directly on WhatsApp and we'll answer right away.",
+    sendAnother: "Send another message",
+    nameLabel: "Name",
+    namePlaceholder: "Your name",
+    businessLabel: "Your business name (optional)",
+    contactLegend: "How should we contact you?",
+    contactHelp: "Leave us your WhatsApp, your email or both.",
+    phoneLabel: "WhatsApp",
+    emailLabel: "Email",
+    emailPlaceholder: "you@email.com",
+    needLabel: "What do you need?",
+    needPlaceholder: "Select an option",
+    messageLabel: "Tell us more (optional)",
+    messagePlaceholder: "Tell us what your business needs…",
+    submitError: "We couldn't send your message. Please try again or message us on WhatsApp.",
+    submitting: "Sending…",
+    submit: "Send inquiry",
+    consentStart: "By submitting you accept our",
+    consentLink: "Privacy Policy",
+    consentEnd:
+      "and agree to be contacted about your inquiry. We use technology providers to process it, as the policy explains.",
+  },
+};
 
 const EMPTY_FORM = {
   name: "",
@@ -42,6 +144,9 @@ type ContactErrors = {
 };
 
 export function Contact() {
+  const locale = useLocale();
+  const t = COPY[locale];
+  const newTabNotice = useNewTabNotice();
   const [form, setForm] = useState(EMPTY_FORM);
   const [errors, setErrors] = useState<ContactErrors>({});
   const [sent, setSent] = useState(false);
@@ -67,19 +172,16 @@ export function Contact() {
 
   const validate = (data: typeof form): ContactErrors => {
     const next: ContactErrors = {};
-    if (!data.name) next.name = "Cuéntanos tu nombre.";
-    if (!data.phone && !data.email)
-      next.contact = "Déjanos un WhatsApp o un correo para responderte.";
-    if (data.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email))
-      next.email = "Ese correo no parece válido.";
+    if (!data.name) next.name = t.errors.name;
+    if (!data.phone && !data.email) next.contact = t.errors.contact;
+    if (data.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) next.email = t.errors.email;
     const phoneDigits = data.phone.replace(/\D/g, "");
     if (
       data.phone &&
       (!/^[\d+\-()\s]+$/.test(data.phone) || phoneDigits.length < 7 || phoneDigits.length > 15)
     )
-      next.phone = "Ese número de WhatsApp no parece válido.";
-    if (!NEED_OPTIONS.some((option) => option.value === data.need))
-      next.need = "Elige la opción que más se parezca a lo que necesitas.";
+      next.phone = t.errors.phone;
+    if (!isNeedValue(data.need)) next.need = t.errors.need;
     setErrors(next);
     return next;
   };
@@ -105,8 +207,10 @@ export function Contact() {
     else if (next.contact || next.phone) phoneRef.current?.focus();
     else if (next.email) emailRef.current?.focus();
     else if (next.need) needRef.current?.focus();
-    const needOption = NEED_OPTIONS.find((option) => option.value === data.need);
-    if (Object.keys(next).length > 0 || !needOption) return;
+    if (Object.keys(next).length > 0 || !isNeedValue(data.need)) return;
+    // Lo que llega al buzón va siempre en español (lo lee el equipo), sin
+    // importar el idioma de la página; `idioma` indica en cuál responder.
+    const needLabel = COPY.es.needs[data.need];
 
     setSubmitting(true);
     try {
@@ -118,14 +222,15 @@ export function Contact() {
           ...(data.business && { business: data.business }),
           ...(data.phone && { phone: data.phone }),
           ...(data.email && { email: data.email }),
-          need: needOption.label,
+          need: needLabel,
           ...(data.message && { message: data.message }),
-          _subject: `Nueva consulta de ${data.name} · ${needOption.label} · Quimora Tech`,
+          idioma: locale,
+          _subject: `Nueva consulta de ${data.name} · ${needLabel} · Quimora Tech`,
         }),
       });
       if (!res.ok) throw new Error(`Formspree respondió ${res.status}`);
       setSent(true);
-      trackEvent("generate_lead", { method: "contact_form", service: needOption.value });
+      trackEvent("generate_lead", { method: "contact_form", service: data.need });
     } catch {
       setSubmitError(true);
     } finally {
@@ -142,44 +247,42 @@ export function Contact() {
           {/* Left: pitch + direct options */}
           <div>
             <span className="inline-flex items-center gap-2 rounded-full border border-hairline bg-hairline/60 px-4 py-1.5 font-display text-xs font-semibold uppercase tracking-widest text-muted-foreground">
-              Hablemos
+              {t.eyebrow}
             </span>
-            <h2 className="mt-6 font-display text-3xl font-semibold leading-[1.2] tracking-tight text-brand md:text-display">
-              Cuéntanos sobre tu proyecto
-            </h2>
-            <p className="mt-4 max-w-md text-base text-foreground/80 md:text-body">
-              Respondemos en menos de 24 horas con una propuesta clara. Sin compromiso y sin
-              lenguaje técnico complicado.
-            </p>
+            <SplitMask
+              text={t.title}
+              className="mt-6 font-display text-3xl font-semibold leading-[1.2] tracking-tight text-brand md:text-display"
+            />
+            <p className="mt-4 max-w-md text-base text-foreground/80 md:text-body">{t.intro}</p>
             <div className="mt-8 flex flex-col gap-4">
               <a
-                href={whatsappHref("Hola, quiero una consulta gratis")}
+                href={whatsappHref(t.whatsappMessage)}
                 onClick={() => trackEvent("contact", { method: "whatsapp", location: "contacto" })}
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label={`Escribir por WhatsApp, línea 1 ${NEW_TAB_NOTICE}`}
+                aria-label={`${t.line1Label} ${newTabNotice}`}
                 className={`inline-flex items-center gap-3 rounded-md text-sm text-foreground transition-colors hover:text-brand ${FOCUS_RING}`}
               >
                 <span className="grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-brand-soft text-brand">
                   <WhatsAppIcon size={18} />
                 </span>
-                WhatsApp línea 1
+                {t.line1}
                 <NewTabHint />
               </a>
               <a
-                href={whatsappHref("Hola, quiero una consulta gratis", WHATSAPP_NUMBER_2)}
+                href={whatsappHref(t.whatsappMessage, WHATSAPP_NUMBER_2)}
                 onClick={() =>
                   trackEvent("contact", { method: "whatsapp", location: "contacto-linea-2" })
                 }
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label={`Escribir por WhatsApp, línea 2 ${NEW_TAB_NOTICE}`}
+                aria-label={`${t.line2Label} ${newTabNotice}`}
                 className={`inline-flex items-center gap-3 rounded-md text-sm text-foreground transition-colors hover:text-brand ${FOCUS_RING}`}
               >
                 <span className="grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-brand-soft text-brand">
                   <WhatsAppIcon size={18} />
                 </span>
-                WhatsApp línea 2
+                {t.line2}
                 <NewTabHint />
               </a>
               <a
@@ -209,7 +312,7 @@ export function Contact() {
                 >
                   <Clock size={18} />
                 </span>
-                {BUSINESS_HOURS}
+                {BUSINESS_HOURS[locale]}
               </div>
               <div className="inline-flex items-center gap-3 text-sm text-foreground">
                 <span
@@ -218,7 +321,7 @@ export function Contact() {
                 >
                   <Globe size={18} />
                 </span>
-                {SERVICE_AREA}
+                {SERVICE_AREA[locale]}
               </div>
             </div>
           </div>
@@ -236,12 +339,9 @@ export function Contact() {
                   <Check size={28} />
                 </span>
                 <h3 className="mt-6 font-display text-xl font-semibold text-foreground">
-                  ¡Mensaje enviado!
+                  {t.sentTitle}
                 </h3>
-                <p className="mt-2 max-w-sm text-sm text-foreground/70">
-                  Gracias por escribirnos. Te responderemos en menos de 24 horas. Si prefieres,
-                  escríbenos directo por WhatsApp y te contestamos al instante.
-                </p>
+                <p className="mt-2 max-w-sm text-sm text-foreground/70">{t.sentBody}</p>
                 <button
                   type="button"
                   onClick={() => {
@@ -254,7 +354,7 @@ export function Contact() {
                   }}
                   className={`mt-6 rounded-md font-display text-sm font-semibold text-brand underline-offset-4 hover:underline ${FOCUS_RING}`}
                 >
-                  Enviar otro mensaje
+                  {t.sendAnother}
                 </button>
               </div>
             ) : (
@@ -274,7 +374,7 @@ export function Contact() {
                     htmlFor="cf-name"
                     className="font-display text-sm font-medium text-foreground"
                   >
-                    Nombre{" "}
+                    {t.nameLabel}{" "}
                     <span aria-hidden="true" className="text-accent-strong">
                       *
                     </span>
@@ -292,7 +392,7 @@ export function Contact() {
                     aria-invalid={!!errors.name}
                     aria-describedby={errors.name ? "cf-name-err" : undefined}
                     className={`mt-2 ${fieldBase} ${errors.name ? "border-destructive" : "border-input"}`}
-                    placeholder="Tu nombre"
+                    placeholder={t.namePlaceholder}
                   />
                   {errors.name && (
                     <p id="cf-name-err" className="mt-1.5 text-xs text-destructive-strong">
@@ -306,7 +406,7 @@ export function Contact() {
                     htmlFor="cf-business"
                     className="font-display text-sm font-medium text-foreground"
                   >
-                    Nombre de tu negocio (opcional)
+                    {t.businessLabel}
                   </label>
                   <input
                     id="cf-business"
@@ -322,13 +422,13 @@ export function Contact() {
 
                 <fieldset className="min-w-0">
                   <legend className="font-display text-sm font-medium text-foreground">
-                    ¿Cómo te contactamos?{" "}
+                    {t.contactLegend}{" "}
                     <span aria-hidden="true" className="text-accent-strong">
                       *
                     </span>
                   </legend>
                   <p id="cf-contact-help" className="mt-2 text-sm text-muted-foreground">
-                    Déjanos tu WhatsApp, tu correo o ambos.
+                    {t.contactHelp}
                   </p>
                   <div className="mt-3 grid gap-5 sm:grid-cols-2">
                     <div>
@@ -336,7 +436,7 @@ export function Contact() {
                         htmlFor="cf-phone"
                         className="font-display text-sm font-medium text-foreground"
                       >
-                        WhatsApp
+                        {t.phoneLabel}
                       </label>
                       <input
                         id="cf-phone"
@@ -369,7 +469,7 @@ export function Contact() {
                         htmlFor="cf-email"
                         className="font-display text-sm font-medium text-foreground"
                       >
-                        Correo
+                        {t.emailLabel}
                       </label>
                       <input
                         id="cf-email"
@@ -389,7 +489,7 @@ export function Contact() {
                           .filter(Boolean)
                           .join(" ")}
                         className={`mt-2 ${fieldBase} ${errors.contact || errors.email ? "border-destructive" : "border-input"}`}
-                        placeholder="tu@correo.com"
+                        placeholder={t.emailPlaceholder}
                       />
                       {errors.email && (
                         <p id="cf-email-err" className="mt-1.5 text-xs text-destructive-strong">
@@ -410,7 +510,7 @@ export function Contact() {
                     htmlFor="cf-need"
                     className="font-display text-sm font-medium text-foreground"
                   >
-                    ¿Qué necesitas?{" "}
+                    {t.needLabel}{" "}
                     <span aria-hidden="true" className="text-accent-strong">
                       *
                     </span>
@@ -427,11 +527,11 @@ export function Contact() {
                     className={`mt-2 min-w-0 ${fieldBase} ${errors.need ? "border-destructive" : "border-input"}`}
                   >
                     <option value="" disabled>
-                      Selecciona una opción
+                      {t.needPlaceholder}
                     </option>
-                    {NEED_OPTIONS.map(({ value, label }) => (
+                    {NEED_VALUES.map((value) => (
                       <option key={value} value={value}>
-                        {label}
+                        {t.needs[value]}
                       </option>
                     ))}
                   </select>
@@ -447,7 +547,7 @@ export function Contact() {
                     htmlFor="cf-message"
                     className="font-display text-sm font-medium text-foreground"
                   >
-                    Cuéntanos más (opcional)
+                    {t.messageLabel}
                   </label>
                   <textarea
                     id="cf-message"
@@ -457,7 +557,7 @@ export function Contact() {
                     value={form.message}
                     onChange={update("message")}
                     className={`mt-2 resize-y ${fieldBase} border-input`}
-                    placeholder="Cuéntanos qué necesitas para tu negocio…"
+                    placeholder={t.messagePlaceholder}
                   />
                 </div>
 
@@ -466,7 +566,7 @@ export function Contact() {
                     role="alert"
                     className="rounded-md border border-destructive/40 bg-destructive/5 px-4 py-3 text-sm text-destructive-strong"
                   >
-                    No pudimos enviar tu mensaje. Inténtalo de nuevo o escríbenos por WhatsApp.
+                    {t.submitError}
                   </p>
                 )}
                 <button
@@ -475,15 +575,17 @@ export function Contact() {
                   aria-busy={submitting}
                   className={`inline-flex h-14 items-center justify-center rounded-md bg-cta px-8 font-display text-ui font-semibold text-white transition duration-200 hover:bg-cta-hover disabled:cursor-not-allowed disabled:opacity-60 active:scale-[0.98] ${FOCUS_RING}`}
                 >
-                  {submitting ? "Enviando…" : "Enviar consulta"}
+                  {submitting ? t.submitting : t.submit}
                 </button>
                 <p className="text-center text-xs text-foreground/70">
-                  Al enviar aceptas nuestra{" "}
-                  <a href="/privacidad" className="underline underline-offset-2 hover:text-brand">
-                    Política de Privacidad
+                  {t.consentStart}{" "}
+                  <a
+                    href={localizePath("/privacidad", locale)}
+                    className="underline underline-offset-2 hover:text-brand"
+                  >
+                    {t.consentLink}
                   </a>{" "}
-                  y que te contactemos sobre tu consulta. Utilizamos proveedores tecnológicos para
-                  procesarla, como explica la política.
+                  {t.consentEnd}
                 </p>
               </form>
             )}

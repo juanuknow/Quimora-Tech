@@ -1,16 +1,10 @@
-import {
-  Outlet,
-  Link,
-  createRootRoute,
-  useRouter,
-  HeadContent,
-  Scripts,
-} from "@tanstack/react-router";
+import { Outlet, createRootRoute, useRouter, HeadContent, Scripts } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { CONTACT_EMAIL, CONTACT_PHONE, FOCUS_RING, GA_MEASUREMENT_ID, SITE_URL } from "../lib/site";
+import { HTML_LANG, localizePath, useLocale, type Localized } from "../lib/i18n";
 
 type GA4Config = {
   allow_google_signals: boolean;
@@ -27,21 +21,40 @@ const GA4_CONFIG: GA4Config = {
  *  lenguaje visual que los CTA de la landing: alto táctil y foco visible. */
 const SYSTEM_BUTTON = `inline-flex h-11 items-center justify-center rounded-md bg-cta px-5 font-display text-sm font-semibold text-white transition duration-200 hover:bg-cta-hover active:scale-[0.98] ${FOCUS_RING}`;
 
+const SYSTEM_COPY = {
+  es: {
+    notFoundTitle: "No encontramos esta página",
+    notFoundBody: "La página que buscas no existe o fue movida a otra dirección.",
+    errorTitle: "Esta página no cargó",
+    errorBody: "Algo falló de nuestro lado. Puedes intentarlo de nuevo o volver al inicio.",
+    retry: "Intentar de nuevo",
+    home: "Volver al inicio",
+  },
+  en: {
+    notFoundTitle: "We couldn't find this page",
+    notFoundBody: "The page you're looking for doesn't exist or has moved to another address.",
+    errorTitle: "This page didn't load",
+    errorBody: "Something went wrong on our end. You can try again or go back to the home page.",
+    retry: "Try again",
+    home: "Back to home",
+  },
+} satisfies Localized<Record<string, string>>;
+
 function NotFoundComponent() {
+  const locale = useLocale();
+  const t = SYSTEM_COPY[locale];
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
         <h1 className="font-display text-7xl font-bold text-brand">404</h1>
         <h2 className="mt-4 font-display text-xl font-semibold text-foreground">
-          No encontramos esta página
+          {t.notFoundTitle}
         </h2>
-        <p className="mt-2 text-sm text-muted-foreground">
-          La página que buscas no existe o fue movida a otra dirección.
-        </p>
+        <p className="mt-2 text-sm text-muted-foreground">{t.notFoundBody}</p>
         <div className="mt-6">
-          <Link to="/" className={SYSTEM_BUTTON}>
-            Volver al inicio
-          </Link>
+          <a href={localizePath("/", locale)} className={SYSTEM_BUTTON}>
+            {t.home}
+          </a>
         </div>
       </div>
     </div>
@@ -51,6 +64,8 @@ function NotFoundComponent() {
 function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
   console.error(error);
   const router = useRouter();
+  const locale = useLocale();
+  const t = SYSTEM_COPY[locale];
   useEffect(() => {
     reportLovableError(error, { boundary: "tanstack_root_error_component" });
   }, [error]);
@@ -59,11 +74,9 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
         <h1 className="font-display text-xl font-semibold tracking-tight text-foreground">
-          Esta página no cargó
+          {t.errorTitle}
         </h1>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Algo falló de nuestro lado. Puedes intentarlo de nuevo o volver al inicio.
-        </p>
+        <p className="mt-2 text-sm text-muted-foreground">{t.errorBody}</p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           <button
             onClick={() => {
@@ -72,13 +85,13 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
             }}
             className={SYSTEM_BUTTON}
           >
-            Intentar de nuevo
+            {t.retry}
           </button>
           <a
-            href="/"
+            href={localizePath("/", locale)}
             className={`inline-flex h-11 items-center justify-center rounded-md border-2 border-brand bg-background px-5 font-display text-sm font-semibold text-brand transition duration-200 hover:bg-brand-soft active:scale-[0.98] ${FOCUS_RING}`}
           >
-            Volver al inicio
+            {t.home}
           </a>
         </div>
       </div>
@@ -91,29 +104,14 @@ export const Route = createRootRoute({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Diseño de Páginas Web en Cali que Convierten · Quimora Tech" },
-      {
-        name: "description",
-        content:
-          "Diseño y desarrollo de páginas web en Cali, rápidas y optimizadas para celulares, hechas a medida para convertir tus visitas en clientes reales.",
-      },
+      // Título, descripción, og:title/description/locale/image:alt y canonical
+      // dependen del idioma: los fija `routes/{-$locale}/route.tsx` y cada página.
       { name: "author", content: "Quimora Tech" },
-      { property: "og:title", content: "Diseño de Páginas Web en Cali · Quimora Tech" },
-      {
-        property: "og:description",
-        content:
-          "Páginas web en Cali, rápidas, pensadas para celular y diseñadas para convertir visitantes en clientes reales.",
-      },
       { property: "og:type", content: "website" },
-      { property: "og:locale", content: "es_CO" },
       { property: "og:site_name", content: "Quimora Tech" },
       { property: "og:image", content: "https://quimoratech.com/og-image.png" },
       { property: "og:image:width", content: "1200" },
       { property: "og:image:height", content: "630" },
-      {
-        property: "og:image:alt",
-        content: "Quimora Tech — Páginas web que convierten visitantes en clientes reales",
-      },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:image", content: "https://quimoratech.com/og-image.png" },
       { name: "robots", content: "index, follow" },
@@ -149,12 +147,23 @@ export const Route = createRootRoute({
   errorComponent: ErrorComponent,
 });
 
-const STRUCTURED_DATA = {
+const STRUCTURED_DATA_COPY: Localized<{ description: string; serviceType: string[] }> = {
+  es: {
+    description:
+      "Agencia de diseño y desarrollo web. Creamos sitios ultra-rápidos, mobile-first y optimizados para convertir visitantes en clientes.",
+    serviceType: ["Diseño web", "Desarrollo web", "Optimización de conversión", "SEO"],
+  },
+  en: {
+    description:
+      "Web design and development agency. We build ultra-fast, mobile-first websites optimized to turn visitors into customers.",
+    serviceType: ["Web design", "Web development", "Conversion optimization", "SEO"],
+  },
+};
+
+const STRUCTURED_DATA_BASE = {
   "@context": "https://schema.org",
   "@type": "ProfessionalService",
   name: "Quimora Tech",
-  description:
-    "Agencia de diseño y desarrollo web. Creamos sitios ultra-rápidos, mobile-first y optimizados para convertir visitantes en clientes.",
   url: SITE_URL,
   image: `${SITE_URL}/og-image.png`,
   telephone: CONTACT_PHONE,
@@ -171,17 +180,18 @@ const STRUCTURED_DATA = {
     { "@type": "State", name: "Valle del Cauca" },
     { "@type": "Country", name: "Colombia" },
   ],
-  serviceType: ["Diseño web", "Desarrollo web", "Optimización de conversión", "SEO"],
 };
 
 function RootShell({ children }: { children: ReactNode }) {
+  const locale = useLocale();
+  const structuredData = { ...STRUCTURED_DATA_BASE, ...STRUCTURED_DATA_COPY[locale] };
   return (
-    <html lang="es">
+    <html lang={HTML_LANG[locale]}>
       <head>
         <HeadContent />
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(STRUCTURED_DATA) }}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
         />
         {/* Google Analytics 4 — solo se carga cuando GA_MEASUREMENT_ID está definido. */}
         {GA_MEASUREMENT_ID && (

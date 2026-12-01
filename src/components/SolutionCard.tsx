@@ -1,4 +1,6 @@
+import { SplitMask } from "./SplitMask";
 import { LIGHT_RING } from "../lib/site";
+import { localizePath, useLocale } from "../lib/i18n";
 import type { Service } from "../lib/services-data";
 
 const CARD_CLASS =
@@ -9,6 +11,7 @@ const CARD_CLASS =
  * (`slug`) es un enlace a `/servicios/<slug>`; si no, un `article` informativo.
  */
 export function SolutionCard({ solution }: { solution: Service }) {
+  const locale = useLocale();
   const { icon: Icon, title, body, slug } = solution;
 
   const content = (
@@ -21,15 +24,17 @@ export function SolutionCard({ solution }: { solution: Service }) {
       <div className="relative grid h-11 w-11 place-items-center rounded-lg border border-white/10 bg-white/10 text-white transition-colors duration-200 group-hover:bg-white group-hover:text-brand-dark">
         <Icon size={21} strokeWidth={1.8} />
       </div>
-      <h3 className="relative mt-5 font-display text-body font-semibold leading-snug text-white">
-        {title}
-      </h3>
+      <SplitMask
+        as="h3"
+        text={title}
+        className="relative mt-5 font-display text-body font-semibold leading-snug text-white"
+      />
       <p className="relative mt-2.5 text-sm leading-[1.65] text-white/60">{body}</p>
     </>
   );
 
   return slug ? (
-    <a href={`/servicios/${slug}`} className={`${CARD_CLASS} ${LIGHT_RING}`}>
+    <a href={localizePath(`/servicios/${slug}`, locale)} className={`${CARD_CLASS} ${LIGHT_RING}`}>
       {content}
     </a>
   ) : (

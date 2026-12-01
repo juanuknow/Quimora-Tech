@@ -64,18 +64,109 @@ import {
 import { getLastAnswers, saveLastAnswers } from "../lib/diagnosis-result";
 import { getService } from "../lib/services-data";
 import { FOCUS_RING, LIGHT_RING, trackEvent } from "../lib/site";
+import { useLocale, type Locale, type Localized } from "../lib/i18n";
 import { NewTabHint } from "./NewTabHint";
+
+/* ============================ Textos ============================ */
+
+const es = {
+  title: "Diagnóstico Digital Gratuito",
+  close: "Cerrar diagnóstico",
+  questionOf: (step: number, total: number) => `Pregunta ${step} de ${total}`,
+  progress: "Progreso del diagnóstico",
+  questions: {
+    business: "¿Qué tipo de negocio tienes?",
+    situation: "¿Cuál es la situación digital de tu negocio hoy?",
+    needs: "¿Qué es lo que más necesitas resolver?",
+    goals: "¿Qué objetivo comercial quieres alcanzar?",
+    priority: "¿Cuándo te gustaría empezar?",
+  },
+  chooseOne: "Elige una opción para continuar.",
+  back: "Atrás",
+  seeResult: "Ver mi diagnóstico",
+  next: "Siguiente",
+  chooseUpTo: (max: number) => `Elige hasta ${max}, empezando por la más importante.`,
+  priorityPrefix: "Prioridad ",
+  chosenCount: (count: number, max: number) => `${count} de ${max} elegidas`,
+  atLimit: ". Para cambiar una, quítala primero.",
+  resultReady: "¡Tu diagnóstico está listo!",
+  disclaimer: "Es una orientación, no una auditoría técnica.",
+  yourSituation: "Tu situación",
+  needsHeading: (count: number): string =>
+    count > 1 ? "Lo que necesitas resolver" : "Necesidad principal",
+  recommendedSolution: "Solución recomendada",
+  recommendedComplements: "Complementos recomendados",
+  coverageHeading: "Cómo cubre esto lo que marcaste",
+  reviewInConsultation: "Lo revisamos contigo en la asesoría",
+  howItWorks: "Cómo trabajaría la solución",
+  benefits: "Beneficios funcionales",
+  nextStepHeading: "Próximo paso: asesoría personalizada",
+  advisorNote:
+    "Un asesor de Quimora Tech podrá revisar contigo esta recomendación y orientarte sobre la solución más adecuada para tu negocio.",
+  restart: "Volver a empezar",
+  whatsapp: "Continuar por WhatsApp",
+  copy: "Copiar mensaje",
+  copied: "Mensaje copiado. Pégalo donde prefieras.",
+  copyManual:
+    "No se pudo copiar automáticamente: el mensaje está seleccionado abajo para que lo copies.",
+  messageToCopy: "Mensaje para copiar",
+};
+const COPY: Localized<typeof es> = {
+  es,
+  en: {
+    title: "Free Digital Assessment",
+    close: "Close assessment",
+    questionOf: (step: number, total: number) => `Question ${step} of ${total}`,
+    progress: "Assessment progress",
+    questions: {
+      business: "What type of business do you have?",
+      situation: "What is your business's digital situation today?",
+      needs: "What do you most need to solve?",
+      goals: "What business goal do you want to reach?",
+      priority: "When would you like to start?",
+    },
+    chooseOne: "Choose an option to continue.",
+    back: "Back",
+    seeResult: "See my assessment",
+    next: "Next",
+    chooseUpTo: (max: number) => `Choose up to ${max}, starting with the most important.`,
+    priorityPrefix: "Priority ",
+    chosenCount: (count: number, max: number) => `${count} of ${max} selected`,
+    atLimit: ". To change one, remove it first.",
+    resultReady: "Your assessment is ready!",
+    disclaimer: "This is guidance, not a technical audit.",
+    yourSituation: "Your situation",
+    needsHeading: (count: number) => (count > 1 ? "What you need to solve" : "Main need"),
+    recommendedSolution: "Recommended solution",
+    recommendedComplements: "Recommended add-ons",
+    coverageHeading: "How this covers what you selected",
+    reviewInConsultation: "We'll review it with you in the consultation",
+    howItWorks: "How the solution would work",
+    benefits: "Functional benefits",
+    nextStepHeading: "Next step: personalized consultation",
+    advisorNote:
+      "A Quimora Tech advisor can review this recommendation with you and guide you toward the best solution for your business.",
+    restart: "Start over",
+    whatsapp: "Continue on WhatsApp",
+    copy: "Copy message",
+    copied: "Message copied. Paste it wherever you like.",
+    copyManual: "Couldn't copy automatically: the message is selected below so you can copy it.",
+    messageToCopy: "Message to copy",
+  },
+};
 
 /* ============================ Datos de interfaz ============================ */
 
 /** Opción del motor con su icono (el motor es puro y no conoce iconos). */
 type UiAnswerOption<T extends string> = AnswerOption<T> & { icon: LucideIcon };
 
+/** Las mismas opciones con icono, en cada idioma. */
 function withIcons<T extends string>(
-  options: readonly AnswerOption<T>[],
+  options: Localized<readonly AnswerOption<T>[]>,
   icons: Record<T, LucideIcon>,
-): UiAnswerOption<T>[] {
-  return options.map((o) => ({ ...o, icon: icons[o.id] }));
+): Localized<UiAnswerOption<T>[]> {
+  const build = (locale: Locale) => options[locale].map((o) => ({ ...o, icon: icons[o.id] }));
+  return { es: build("es"), en: build("en") };
 }
 
 const SITUATION_UI = withIcons<SituationId>(SITUATION_OPTIONS, {
@@ -155,6 +246,8 @@ export function DiagnosisDialog() {
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState<Draft>(EMPTY);
   const [showError, setShowError] = useState(false);
+  const locale = useLocale();
+  const t = COPY[locale];
 
   // Apertura manual por evento (sección y botón flotante).
   useEffect(() => {
@@ -208,8 +301,8 @@ export function DiagnosisDialog() {
   }, [open, step, phase]);
 
   const recommendation = useMemo<Recommendation | null>(
-    () => (phase === "result" && isComplete(answers) ? recommend(answers) : null),
-    [phase, answers],
+    () => (phase === "result" && isComplete(answers) ? recommend(answers, locale) : null),
+    [phase, answers, locale],
   );
 
   // Medir una sola vez por resultado mostrado (FR-025).
@@ -236,7 +329,7 @@ export function DiagnosisDialog() {
       return;
     }
     if (isComplete(answers)) {
-      trackEvent("diagnosis_complete", { solution_id: recommend(answers).primary });
+      trackEvent("diagnosis_complete", { solution_id: recommend(answers, locale).primary });
       saveLastAnswers(answers);
     }
     setPhase("result");
@@ -269,12 +362,12 @@ export function DiagnosisDialog() {
               className="flex items-center gap-2 font-display text-sm font-semibold uppercase tracking-widest text-brand"
             >
               <Sparkles size={16} aria-hidden="true" />
-              Diagnóstico Digital Gratuito
+              {t.title}
             </p>
             <button
               type="button"
               onClick={close}
-              aria-label="Cerrar diagnóstico"
+              aria-label={t.close}
               className={`grid h-11 w-11 shrink-0 place-items-center rounded-md text-foreground transition-colors duration-150 hover:bg-brand-soft active:scale-[0.98] ${FOCUS_RING}`}
             >
               <X size={20} aria-hidden="true" />
@@ -336,28 +429,29 @@ function Questions({
 }: QuestionsProps) {
   const progress = ((step + 1) / TOTAL_STEPS) * 100;
   const errorId = "diagnosis-step-error";
+  const locale = useLocale();
+  const t = COPY[locale];
+  const questionOf = t.questionOf(step + 1, TOTAL_STEPS);
 
   return (
     <div className="motion-safe:animate-rise-in">
       {showIntro && (
         <p className="mb-8 rounded-xl bg-brand-soft px-5 py-4 text-ui leading-[1.6] text-foreground">
-          {DIAGNOSIS_INTRO}
+          {DIAGNOSIS_INTRO[locale]}
         </p>
       )}
 
       <div className="flex items-center justify-between text-xs font-medium text-muted-foreground">
-        <span className="font-display uppercase tracking-widest">
-          Pregunta {step + 1} de {TOTAL_STEPS}
-        </span>
+        <span className="font-display uppercase tracking-widest">{questionOf}</span>
       </div>
       <div
         className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-hairline"
         role="progressbar"
-        aria-label="Progreso del diagnóstico"
+        aria-label={t.progress}
         aria-valuemin={1}
         aria-valuemax={TOTAL_STEPS}
         aria-valuenow={step + 1}
-        aria-valuetext={`Pregunta ${step + 1} de ${TOTAL_STEPS}`}
+        aria-valuetext={questionOf}
       >
         <div
           className="h-full rounded-full bg-brand transition-[width] duration-300 ease-out-strong"
@@ -368,9 +462,9 @@ function Questions({
       <div className="mt-8">
         {step === 0 && (
           <SingleSelect
-            title="¿Qué tipo de negocio tienes?"
+            title={t.questions.business}
             headingRef={headingRef}
-            options={BUSINESS_OPTIONS}
+            options={BUSINESS_OPTIONS[locale]}
             value={answers.business}
             onChange={(id) => setAnswers({ ...answers, business: id })}
             describedBy={showError ? errorId : undefined}
@@ -378,9 +472,9 @@ function Questions({
         )}
         {step === 1 && (
           <SingleSelect
-            title="¿Cuál es la situación digital de tu negocio hoy?"
+            title={t.questions.situation}
             headingRef={headingRef}
-            options={SITUATION_UI}
+            options={SITUATION_UI[locale]}
             value={answers.situation}
             onChange={(id) => setAnswers({ ...answers, situation: id })}
             columns="one"
@@ -389,9 +483,9 @@ function Questions({
         )}
         {step === 2 && (
           <MultiSelect
-            title="¿Qué es lo que más necesitas resolver?"
+            title={t.questions.needs}
             headingRef={headingRef}
-            options={NEED_UI}
+            options={NEED_UI[locale]}
             value={answers.needs}
             onChange={(ids) => setAnswers({ ...answers, needs: ids })}
             describedBy={showError ? errorId : undefined}
@@ -399,9 +493,9 @@ function Questions({
         )}
         {step === 3 && (
           <MultiSelect
-            title="¿Qué objetivo comercial quieres alcanzar?"
+            title={t.questions.goals}
             headingRef={headingRef}
-            options={GOAL_UI}
+            options={GOAL_UI[locale]}
             value={answers.goals}
             onChange={(ids) => setAnswers({ ...answers, goals: ids })}
             describedBy={showError ? errorId : undefined}
@@ -409,9 +503,9 @@ function Questions({
         )}
         {step === 4 && (
           <SingleSelect
-            title="¿Cuándo te gustaría empezar?"
+            title={t.questions.priority}
             headingRef={headingRef}
-            options={PRIORITY_UI}
+            options={PRIORITY_UI[locale]}
             value={answers.priority}
             onChange={(id) => setAnswers({ ...answers, priority: id })}
             columns="one"
@@ -421,7 +515,7 @@ function Questions({
       </div>
 
       <p id={errorId} role="alert" className="mt-4 min-h-6 text-ui text-destructive-strong">
-        {showError ? "Elige una opción para continuar." : ""}
+        {showError ? t.chooseOne : ""}
       </p>
 
       <div className="mt-6 flex items-center justify-between gap-3">
@@ -432,14 +526,14 @@ function Questions({
           className={`inline-flex h-11 items-center gap-1.5 rounded-md px-4 font-display text-sm font-semibold text-foreground transition-colors duration-150 hover:text-brand disabled:invisible active:scale-[0.98] ${FOCUS_RING}`}
         >
           <ArrowLeft size={16} aria-hidden="true" />
-          Atrás
+          {t.back}
         </button>
         <button
           type="button"
           onClick={onNext}
           className={`inline-flex h-12 items-center gap-2 rounded-md bg-cta px-7 font-display text-sm font-semibold text-white transition-colors duration-200 hover:bg-cta-hover active:scale-[0.98] ${FOCUS_RING}`}
         >
-          {step === TOTAL_STEPS - 1 ? "Ver mi diagnóstico" : "Siguiente"}
+          {step === TOTAL_STEPS - 1 ? t.seeResult : t.next}
           <ArrowRight size={16} aria-hidden="true" />
         </button>
       </div>
@@ -527,6 +621,7 @@ function MultiSelect<T extends string>({
   const headingId = useId();
   const hintId = useId();
   const atLimit = value.length >= MAX_SELECTIONS;
+  const t = COPY[useLocale()];
 
   const toggle = (id: T) => {
     if (value.includes(id)) onChange(value.filter((v) => v !== id));
@@ -537,7 +632,7 @@ function MultiSelect<T extends string>({
     <div>
       <StepHeading id={headingId} title={title} headingRef={headingRef} />
       <p id={hintId} className="mt-2 text-ui text-muted-foreground">
-        Elige hasta {MAX_SELECTIONS}, empezando por la más importante.
+        {t.chooseUpTo(MAX_SELECTIONS)}
       </p>
       <div
         role="group"
@@ -562,7 +657,7 @@ function MultiSelect<T extends string>({
               <OptionContent icon={icon} label={label} selected={selected} />
               {selected && (
                 <span className="ml-auto grid h-6 w-6 shrink-0 place-items-center rounded-full bg-brand font-display text-caption font-semibold text-white">
-                  <span className="sr-only">Prioridad </span>
+                  <span className="sr-only">{t.priorityPrefix}</span>
                   {rank}
                 </span>
               )}
@@ -571,8 +666,8 @@ function MultiSelect<T extends string>({
         })}
       </div>
       <p role="status" className="mt-3 text-caption text-muted-foreground">
-        {value.length} de {MAX_SELECTIONS} elegidas
-        {atLimit ? ". Para cambiar una, quítala primero." : ""}
+        {t.chosenCount(value.length, MAX_SELECTIONS)}
+        {atLimit ? t.atLimit : ""}
       </p>
     </div>
   );
@@ -684,7 +779,9 @@ function Result({
   onRestart: () => void;
   headingRef: RefObject<HTMLHeadingElement | null>;
 }) {
-  const primary = getService(rec.primary);
+  const locale = useLocale();
+  const t = COPY[locale];
+  const primary = getService(rec.primary, locale);
   const sectionTitle =
     "font-display text-xs font-semibold uppercase tracking-widest text-muted-foreground";
 
@@ -697,23 +794,21 @@ function Result({
           tabIndex={-1}
           className="font-display text-2xl font-semibold tracking-tight text-brand outline-none md:text-display-sm"
         >
-          ¡Tu diagnóstico está listo!
+          {t.resultReady}
         </h2>
         <p className="mt-2 text-caption text-muted-foreground">
-          {businessLabel(answers.business)} · Es una orientación, no una auditoría técnica.
+          {businessLabel(answers.business, locale)} · {t.disclaimer}
         </p>
       </div>
 
       {/* 2. Situación · 3. Necesidad */}
       <div className="mt-8 grid gap-4 sm:grid-cols-2">
         <div className="rounded-xl border border-hairline bg-background p-5">
-          <p className={sectionTitle}>Tu situación</p>
+          <p className={sectionTitle}>{t.yourSituation}</p>
           <p className="mt-2 text-ui leading-[1.6] text-foreground">{rec.situationSummary}</p>
         </div>
         <div className="rounded-xl border border-hairline bg-background p-5">
-          <p className={sectionTitle}>
-            {rec.needLabels.length > 1 ? "Lo que necesitas resolver" : "Necesidad principal"}
-          </p>
+          <p className={sectionTitle}>{t.needsHeading(rec.needLabels.length)}</p>
           <ul className="mt-2 grid gap-1">
             {rec.needLabels.map((label) => (
               <li key={label} className="font-display text-ui font-semibold text-brand">
@@ -729,7 +824,7 @@ function Result({
         aria-labelledby="diagnosis-solution"
         className="mt-6 rounded-xl border border-brand/20 bg-brand-soft/50 p-6 md:p-8"
       >
-        <p className={sectionTitle}>Solución recomendada</p>
+        <p className={sectionTitle}>{t.recommendedSolution}</p>
         <h3
           id="diagnosis-solution"
           className="mt-2 font-display text-xl font-semibold text-brand md:text-2xl"
@@ -741,15 +836,15 @@ function Result({
         {/* 5. Complementos */}
         {rec.complements.length > 0 && (
           <div className="mt-6">
-            <p className={sectionTitle}>Complementos recomendados</p>
+            <p className={sectionTitle}>{t.recommendedComplements}</p>
             <ul className="mt-3 grid gap-3">
               {rec.complements.map((c) => (
                 <li
-                  key={complementTitle(c)}
+                  key={complementTitle(c, locale)}
                   className="rounded-lg border border-hairline bg-background p-4"
                 >
                   <p className="font-display text-ui font-semibold text-foreground">
-                    {complementTitle(c)}
+                    {complementTitle(c, locale)}
                   </p>
                   <p className="mt-1 text-caption leading-[1.5] text-muted-foreground">
                     {c.reason}.
@@ -765,7 +860,7 @@ function Result({
       {rec.coverage.length > 2 && (
         <section aria-labelledby="diagnosis-coverage" className="mt-6">
           <h3 id="diagnosis-coverage" className="font-display text-lg font-semibold text-brand">
-            Cómo cubre esto lo que marcaste
+            {t.coverageHeading}
           </h3>
           <ul className="mt-3 grid gap-3">
             {rec.coverage.map((item) => (
@@ -782,7 +877,7 @@ function Result({
                 <span>
                   <span className="block font-medium text-foreground">{item.label}</span>
                   <span className="block text-caption text-muted-foreground">
-                    {item.solution ?? "Lo revisamos contigo en la asesoría"}
+                    {item.solution ?? t.reviewInConsultation}
                   </span>
                 </span>
               </li>
@@ -794,7 +889,7 @@ function Result({
       {/* 6. Cómo trabajaría · 7. Beneficios */}
       <section aria-labelledby="diagnosis-how" className="mt-6">
         <h3 id="diagnosis-how" className="font-display text-lg font-semibold text-brand">
-          Cómo trabajaría la solución
+          {t.howItWorks}
         </h3>
         {rec.howItWorks.split("\n\n").map((paragraph) => (
           <p key={paragraph.slice(0, 32)} className="mt-3 text-ui leading-[1.6] text-foreground/85">
@@ -803,9 +898,7 @@ function Result({
         ))}
         {rec.benefits.length > 0 && (
           <>
-            <h3 className="mt-6 font-display text-lg font-semibold text-brand">
-              Beneficios funcionales
-            </h3>
+            <h3 className="mt-6 font-display text-lg font-semibold text-brand">{t.benefits}</h3>
             <ul className="mt-3 grid gap-2 sm:grid-cols-2">
               {rec.benefits.map((b) => (
                 <li key={b} className="flex items-start gap-2 text-ui text-foreground">
@@ -826,13 +919,10 @@ function Result({
         className="mt-8 rounded-xl bg-brand p-6 text-white md:p-8"
       >
         <h3 id="diagnosis-next" className="font-display text-xl font-semibold md:text-2xl">
-          Próximo paso: asesoría personalizada
+          {t.nextStepHeading}
         </h3>
         <p className="mt-2 text-ui leading-[1.6] text-white/80">{rec.nextStep}</p>
-        <p className="mt-4 text-ui leading-[1.6] text-white/80">
-          Un asesor de Quimora Tech podrá revisar contigo esta recomendación y orientarte sobre la
-          solución más adecuada para tu negocio.
-        </p>
+        <p className="mt-4 text-ui leading-[1.6] text-white/80">{t.advisorNote}</p>
         {/* 10 y 11. Continuar por WhatsApp · Copiar mensaje */}
         <WhatsAppActions answers={answers} rec={rec} />
       </section>
@@ -844,7 +934,7 @@ function Result({
           className={`inline-flex min-h-11 items-center gap-1.5 rounded-md px-3 font-display text-sm font-semibold text-muted-foreground transition-colors duration-150 hover:text-brand active:scale-[0.98] ${FOCUS_RING}`}
         >
           <RotateCcw size={15} aria-hidden="true" />
-          Volver a empezar
+          {t.restart}
         </button>
       </div>
     </div>
@@ -860,7 +950,9 @@ function Result({
  * prellenado y el visitante decide si lo envía.
  */
 function WhatsAppActions({ answers, rec }: { answers: CompleteAnswers; rec: Recommendation }) {
-  const message = useMemo(() => buildWhatsAppMessage(answers, rec), [answers, rec]);
+  const locale = useLocale();
+  const t = COPY[locale];
+  const message = useMemo(() => buildWhatsAppMessage(answers, rec, locale), [answers, rec, locale]);
   const [copyState, setCopyState] = useState<"idle" | "copied" | "manual">("idle");
   const manualRef = useRef<HTMLTextAreaElement>(null);
 
@@ -894,7 +986,7 @@ function WhatsAppActions({ answers, rec }: { answers: CompleteAnswers; rec: Reco
           className={`inline-flex h-14 items-center justify-center gap-2 rounded-md bg-white px-8 font-display text-ui font-semibold text-brand transition-colors duration-200 hover:bg-white/90 active:scale-[0.98] ${LIGHT_RING}`}
         >
           <MessageCircle size={18} aria-hidden="true" />
-          Continuar por WhatsApp
+          {t.whatsapp}
           <NewTabHint />
         </a>
         <button
@@ -903,19 +995,18 @@ function WhatsAppActions({ answers, rec }: { answers: CompleteAnswers; rec: Reco
           className={`inline-flex h-14 items-center justify-center gap-2 rounded-md border-2 border-white/40 px-6 font-display text-ui font-semibold text-white transition-colors duration-200 hover:bg-white/10 active:scale-[0.98] ${LIGHT_RING}`}
         >
           <Copy size={18} aria-hidden="true" />
-          Copiar mensaje
+          {t.copy}
         </button>
       </div>
       <p role="status" className="mt-3 min-h-5 text-caption text-white/80">
-        {copyState === "copied" && "Mensaje copiado. Pégalo donde prefieras."}
-        {copyState === "manual" &&
-          "No se pudo copiar automáticamente: el mensaje está seleccionado abajo para que lo copies."}
+        {copyState === "copied" && t.copied}
+        {copyState === "manual" && t.copyManual}
       </p>
       {copyState === "manual" && (
         <textarea
           ref={manualRef}
           readOnly
-          aria-label="Mensaje para copiar"
+          aria-label={t.messageToCopy}
           value={message.text}
           rows={10}
           className="mt-2 w-full rounded-md border border-white/20 bg-white p-3 font-sans text-caption leading-[1.5] text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"

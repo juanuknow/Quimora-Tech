@@ -57,18 +57,38 @@ No se versionan (están en `.gitignore`): `node_modules/`, `.output/`, `.tanstac
 
 ## 3. Rutas (`src/routes/`)
 
-| Archivo           | URL                 | Contenido                                                                                                                                                     |
-| ----------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `__root.tsx`      | (todas)             | Layout raíz: `<head>`, meta, Open Graph, schema.org, 404 y página de error                                                                                    |
-| `index.tsx`       | `/`                 | Landing: solo compone las secciones (ver sección 4)                                                                                                           |
-| `privacidad.tsx`  | `/privacidad`       | Política de privacidad (Ley 1581)                                                                                                                             |
-| `terminos.tsx`    | `/terminos`         | Términos y condiciones                                                                                                                                        |
-| `servicios/*.tsx` | `/servicios/<slug>` | 6 páginas de servicio: `desarrollo-web`, `landing-pages`, `tiendas-online`, `sistemas-de-inventario`, `sistemas-de-facturacion`, `automatizacion-de-procesos` |
-| `para/*.tsx`      | `/para/<rubro>`     | 4 páginas por tipo de negocio: `tiendas`, `restaurantes`, `clinicas`, `inmobiliarias`                                                                         |
+Todas las páginas viven bajo `{-$locale}/`, un segmento opcional de idioma: cada
+archivo sirve la URL en español (sin prefijo) y la misma en inglés con `/en`.
 
-Cada ruta de `servicios/` y `para/` es un archivo delgado: define el `<head>` (título,
-descripción, canonical) y delega el cuerpo en una plantilla compartida
-(`ServiceDetail` o `VerticalDetail`) alimentada por `src/lib/`.
+| Archivo (`{-$locale}/…`) | URL (español · inglés)                    | Contenido                                                                                                                                                     |
+| ------------------------ | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `../__root.tsx`          | (todas)                                   | Layout raíz: `<html lang>`, meta comunes, schema.org, 404 y página de error                                                                                   |
+| `route.tsx`              | (todas)                                   | Layout de idioma: valida el prefijo (`/es` y otros dan 404) y fija título y descripción por defecto del idioma                                                |
+| `index.tsx`              | `/` · `/en`                               | Landing: solo compone las secciones (ver sección 4)                                                                                                           |
+| `privacidad.tsx`         | `/privacidad` · `/en/privacidad`          | Política de privacidad (Ley 1581); en inglés es traducción de cortesía y prevalece el español                                                                 |
+| `terminos.tsx`           | `/terminos` · `/en/terminos`              | Términos y condiciones                                                                                                                                        |
+| `servicios/*.tsx`        | `/servicios/<slug>` · `/en/servicios/<…>` | 6 páginas de servicio: `desarrollo-web`, `landing-pages`, `tiendas-online`, `sistemas-de-inventario`, `sistemas-de-facturacion`, `automatizacion-de-procesos` |
+| `para/*.tsx`             | `/para/<rubro>` · `/en/para/<rubro>`      | 4 páginas por tipo de negocio: `tiendas`, `restaurantes`, `clinicas`, `inmobiliarias`                                                                         |
+
+Los slugs no se traducen: la versión en inglés usa la misma ruta con `/en` delante.
+Cada ruta de `servicios/` y `para/` es un archivo delgado: arma su `<head>` con
+`pageHead()` (título, descripción, Open Graph, canonical y `hreflang`) y delega el
+cuerpo en una plantilla compartida (`ServiceDetail` o `VerticalDetail`) alimentada
+por `src/lib/`.
+
+### Idiomas (`src/lib/i18n.ts`)
+
+- El idioma va en la URL, no en una cookie: cada versión es indexable y compartible.
+  Español es el idioma por defecto y conserva las URLs ya publicadas.
+- `useLocale()` da el idioma de la página; `localizePath("/#contacto", locale)` convierte
+  un enlace interno (`/en#contacto`). Todo enlace absoluto interno pasa por ahí.
+- Los textos de cada componente viven en el propio archivo:
+  `const es = {…}; const COPY: Localized<typeof es> = { es, en: {…} }`. El tipo obliga a
+  que ninguna traducción falte. Los módulos de datos separan lo fijo (ids, iconos,
+  slugs) de los textos por idioma.
+- `LanguageSwitcher` (en el navbar, también en móvil) enlaza a la misma página en el
+  otro idioma y conserva la sección (`#ancla`).
+- El sitemap lista ambas versiones con sus alternativas `hreflang`.
 
 > El slug `sistemas-de-facturacion` se conserva aunque el servicio se llama ahora
 > "Control de ventas, caja y cotizaciones", para no romper el sitemap ni enlaces
@@ -111,18 +131,20 @@ enlazadas en el navbar (`top`, `showcase`, `soluciones`, `nosotros`, `precios`,
 
 ## 5. Datos y utilidades (`src/lib/`)
 
-| Archivo                             | Responsabilidad                                                                                                                                                                                                                                            |
-| ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `site.ts`                           | **Fuente única** de contacto (WhatsApp, correo, teléfonos), `SITE_URL`, endpoint de Formspree, ID de Google Analytics, `trackEvent` y los anillos de foco `FOCUS_RING` / `LIGHT_RING`. No hardcodear estos valores en componentes.                         |
-| `services-data.ts`                  | Catálogo de servicios y soluciones, y las 3 categorías del catálogo (`SERVICE_CATEGORIES`); cada servicio declara un `id` estable (`ServiceId`) y su `category` (alimenta `SolutionsCatalog`, `ServiceDetail`, `Nav`, `Footer` y el motor del diagnóstico) |
-| `pricing-data.ts`                   | **Fuente única** de los planes de la sección Precios (`PLANS`, `PLAN_INCLUDES`); la usan `Pricing` y, sin precios, el motor del diagnóstico (componentes del plan Emprendedor)                                                                             |
-| `verticals-data.ts`                 | Contenido de las páginas por rubro `/para/*` (alimenta `VerticalDetail`)                                                                                                                                                                                   |
-| `diagnosis.ts`                      | Tipos de negocio del Diagnóstico, texto de apoyo aprobado (`DIAGNOSIS_INTRO`) y `requestDiagnosis({ source, showLastResult? })`, el único punto de apertura de la ventana                                                                                  |
-| `diagnosis-engine.ts`               | Motor puro del Diagnóstico (sin React ni DOM): opciones de las preguntas 2–5, `recommend()` (reglas R-P, R-K, R-C y R-N de `specs/001-diagnostico-captacion/spec.md`) y `buildWhatsAppMessage()`. Sin precios ni plazos                                    |
-| `diagnosis-result.ts`               | Últimas respuestas terminadas en la visita (`sessionStorage` `qt:diagnosis-last-answers`, con respaldo en memoria); alimenta `FloatingDiagnosis` y `DiagnosisDialog`                                                                                       |
-| `hooks.ts`                          | `useInView` (disparar al entrar en pantalla) y `useTilt` (inclinación 3D con el cursor)                                                                                                                                                                    |
-| `error-capture.ts`, `error-page.ts` | Captura de errores en SSR y página de error genérica                                                                                                                                                                                                       |
-| `lovable-error-reporting.ts`        | Integración de reporte de errores de Lovable                                                                                                                                                                                                               |
+| Archivo                             | Responsabilidad                                                                                                                                                                                                                                                                                         |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `site.ts`                           | **Fuente única** de contacto (WhatsApp, correo, teléfonos), `SITE_URL`, endpoint de Formspree, ID de Google Analytics, `trackEvent` y los anillos de foco `FOCUS_RING` / `LIGHT_RING`. No hardcodear estos valores en componentes.                                                                      |
+| `i18n.ts`                           | Idiomas (`es`, `en`), tipo `Localized<T>`, `useLocale()`, `localizePath()`, `splitLocale()` y los enlaces `canonical`/`hreflang` de cada página                                                                                                                                                         |
+| `page-head.ts`                      | `pageHead()`: `<head>` completo de una página indexable en el idioma pedido                                                                                                                                                                                                                             |
+| `services-data.ts`                  | Catálogo de servicios y soluciones por idioma (`getServices(locale)`), y las 3 categorías del catálogo (`getServiceCategories(locale)`); cada servicio declara un `id` estable (`ServiceId`) y su `category` (alimenta `SolutionsCatalog`, `ServiceDetail`, `Nav`, `Footer` y el motor del diagnóstico) |
+| `pricing-data.ts`                   | **Fuente única** de los planes de la sección Precios (`PLANS`, `PLAN_INCLUDES`); la usan `Pricing` y, sin precios, el motor del diagnóstico (componentes del plan Emprendedor)                                                                                                                          |
+| `verticals-data.ts`                 | Contenido de las páginas por rubro `/para/*` (alimenta `VerticalDetail`)                                                                                                                                                                                                                                |
+| `diagnosis.ts`                      | Tipos de negocio del Diagnóstico, texto de apoyo aprobado (`DIAGNOSIS_INTRO`) y `requestDiagnosis({ source, showLastResult? })`, el único punto de apertura de la ventana                                                                                                                               |
+| `diagnosis-engine.ts`               | Motor puro del Diagnóstico (sin React ni DOM): opciones de las preguntas 2–5, `recommend()` (reglas R-P, R-K, R-C y R-N de `specs/001-diagnostico-captacion/spec.md`) y `buildWhatsAppMessage()`. Sin precios ni plazos                                                                                 |
+| `diagnosis-result.ts`               | Últimas respuestas terminadas en la visita (`sessionStorage` `qt:diagnosis-last-answers`, con respaldo en memoria); alimenta `FloatingDiagnosis` y `DiagnosisDialog`                                                                                                                                    |
+| `hooks.ts`                          | `useInView` (disparar al entrar en pantalla) y `useTilt` (inclinación 3D con el cursor)                                                                                                                                                                                                                 |
+| `error-capture.ts`, `error-page.ts` | Captura de errores en SSR y página de error genérica                                                                                                                                                                                                                                                    |
+| `lovable-error-reporting.ts`        | Integración de reporte de errores de Lovable                                                                                                                                                                                                                                                            |
 
 ## 6. Estilos y animación (`src/styles.css`)
 
@@ -192,15 +214,17 @@ bunx prettier --check src     # comprobar formato; no aplicar cambios masivos
 
 ## 9. Dónde cambiar cada cosa
 
-| Quiero…                                                      | Edito…                                                                                                      |
-| ------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------- |
-| Cambiar teléfono, correo, WhatsApp o endpoint del formulario | `src/lib/site.ts`                                                                                           |
-| Añadir o editar un servicio                                  | `src/lib/services-data.ts`, eligiendo su `category` (+ una ruta en `src/routes/servicios/` si tiene página) |
-| Añadir una página por rubro                                  | `src/lib/verticals-data.ts` + una ruta en `src/routes/para/`                                                |
-| Reordenar la landing                                         | `src/routes/index.tsx`                                                                                      |
-| Cambiar las preguntas o las reglas del Diagnóstico           | `src/lib/diagnosis-engine.ts` (y su spec en `specs/001-diagnostico-captacion/`)                             |
-| Cambiar colores, tipografía o curvas                         | `src/styles.css` (`@theme`)                                                                                 |
-| Cambiar meta/SEO global o schema.org                         | `src/routes/__root.tsx`                                                                                     |
-| Permitir un dominio externo en la CSP                        | Hoy no aplica al HTML (ver §7); pendiente de mover las cabeceras de seguridad al Worker                     |
-| Cambiar la caché de un estático                              | `public/_headers`                                                                                           |
-| Registrar una página nueva en el buscador                    | `public/sitemap.xml`                                                                                        |
+| Quiero…                                                      | Edito…                                                                                                                    |
+| ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------- |
+| Cambiar teléfono, correo, WhatsApp o endpoint del formulario | `src/lib/site.ts`                                                                                                         |
+| Añadir o editar un servicio                                  | `src/lib/services-data.ts` (base + textos `es` y `en`) (+ una ruta en `src/routes/{-$locale}/servicios/` si tiene página) |
+| Añadir una página por rubro                                  | `src/lib/verticals-data.ts` (textos `es` y `en`) + una ruta en `src/routes/{-$locale}/para/`                              |
+| Cambiar un texto de la web                                   | El objeto `COPY` del componente (o el módulo de `src/lib/`): editar `es` **y** `en`                                       |
+| Añadir un idioma                                             | `LOCALES` y `PREFIX` en `src/lib/i18n.ts`; TypeScript señala cada texto que falta                                         |
+| Reordenar la landing                                         | `src/routes/{-$locale}/index.tsx`                                                                                         |
+| Cambiar las preguntas o las reglas del Diagnóstico           | `src/lib/diagnosis-engine.ts` (y su spec en `specs/001-diagnostico-captacion/`)                                           |
+| Cambiar colores, tipografía o curvas                         | `src/styles.css` (`@theme`)                                                                                               |
+| Cambiar meta/SEO global o schema.org                         | `src/routes/__root.tsx`                                                                                                   |
+| Permitir un dominio externo en la CSP                        | Hoy no aplica al HTML (ver §7); pendiente de mover las cabeceras de seguridad al Worker                                   |
+| Cambiar la caché de un estático                              | `public/_headers`                                                                                                         |
+| Registrar una página nueva en el buscador                    | `public/sitemap.xml`                                                                                                      |

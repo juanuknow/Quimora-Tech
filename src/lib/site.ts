@@ -3,6 +3,7 @@
  * Changing a number or email here updates it everywhere — avoids the
  * drift where the site, footer and schema each showed a different value.
  */
+import type { Localized } from "./i18n";
 
 export const WHATSAPP_NUMBER = "573244577198";
 /** Public domain address forwarded by Cloudflare Email Routing. */
@@ -10,8 +11,14 @@ export const CONTACT_EMAIL = "hola@quimoratech.com";
 export const CONTACT_PHONE = "+573244577198";
 export const CONTACT_PHONE_DISPLAY = "+57 324 457 7198";
 export const CONTACT_CITY = "Cali, Colombia";
-export const BUSINESS_HOURS = "Lun–Vie · 8:00 a. m. – 6:00 p. m.";
-export const SERVICE_AREA = "Atención en todo el país";
+export const BUSINESS_HOURS: Localized<string> = {
+  es: "Lun–Vie · 8:00 a. m. – 6:00 p. m.",
+  en: "Mon–Fri · 8:00 a.m. – 6:00 p.m. (Colombia, UTC−5)",
+};
+export const SERVICE_AREA: Localized<string> = {
+  es: "Atención en todo el país",
+  en: "Serving clients across Colombia",
+};
 /** Segundo número de contacto (cofundador) — mismos canales que el principal, sin etiqueta distinta. */
 export const WHATSAPP_NUMBER_2 = "573044744337";
 export const SITE_URL = "https://quimoratech.com";

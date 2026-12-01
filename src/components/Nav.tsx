@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
-import { useRouterState } from "@tanstack/react-router";
 import { Menu, X, ChevronDown } from "lucide-react";
 import { FOCUS_RING } from "../lib/site";
-import { servicesWithPage } from "../lib/services-data";
+import { getServicesWithPage } from "../lib/services-data";
+import { localizePath, useLocale, usePathWithoutLocale, type Localized } from "../lib/i18n";
+import { LanguageSwitcher } from "./LanguageSwitcher";
 
 /* -------------------- Nav -------------------- */
 // Hrefs con prefijo "/": el navbar ahora también se monta en /servicios/[slug],
@@ -13,19 +14,58 @@ import { servicesWithPage } from "../lib/services-data";
 // El orden DEBE seguir el de las secciones en la página (src/routes/index.tsx):
 // el subrayado activo viaja de izquierda a derecha a medida que se baja, y un
 // enlace fuera de orden lo hacía saltar hacia adelante y volver atrás.
+//
+// Los `href` no llevan idioma: se localizan al renderizar (`/en#precios`).
 const NAV_LINKS = [
-  { id: "top", href: "/#top", label: "Inicio" },
-  { id: "showcase", href: "/#showcase", label: "Proyectos" },
+  { id: "top", href: "/#top" },
+  { id: "showcase", href: "/#showcase" },
   // Apunta a "#soluciones" (la sección con el catálogo real) y no a
   // "#servicios" (la sección "Por qué Quimora Tech"): el dropdown que cuelga
   // de este ítem lista justamente esos servicios, así que el clic debe
   // aterrizar donde vive el contenido que el submenú promete.
-  { id: "soluciones", href: "/#soluciones", label: "Servicios" },
-  { id: "nosotros", href: "/#nosotros", label: "Cómo trabajamos" },
-  { id: "precios", href: "/#precios", label: "Precios" },
-  { id: "contacto", href: "/#contacto", label: "Contacto" },
+  { id: "soluciones", href: "/#soluciones" },
+  { id: "nosotros", href: "/#nosotros" },
+  { id: "precios", href: "/#precios" },
+  { id: "contacto", href: "/#contacto" },
 ] as const;
+type NavSectionId = (typeof NAV_LINKS)[number]["id"];
 const NAV_SECTION_IDS: readonly string[] = NAV_LINKS.map((l) => l.id);
+
+const es = {
+  links: {
+    top: "Inicio",
+    showcase: "Proyectos",
+    soluciones: "Servicios",
+    nosotros: "Cómo trabajamos",
+    precios: "Precios",
+    contacto: "Contacto",
+  } satisfies Record<NavSectionId, string>,
+  navLabel: "Principal",
+  cta: "Cotizar",
+  openMenu: "Abrir menú",
+  closeMenu: "Cerrar menú",
+  showServices: "Mostrar servicios",
+  hideServices: "Ocultar servicios",
+};
+const COPY: Localized<typeof es> = {
+  es,
+  en: {
+    links: {
+      top: "Home",
+      showcase: "Projects",
+      soluciones: "Services",
+      nosotros: "How we work",
+      precios: "Pricing",
+      contacto: "Contact",
+    },
+    navLabel: "Main",
+    cta: "Get a quote",
+    openMenu: "Open menu",
+    closeMenu: "Close menu",
+    showServices: "Show services",
+    hideServices: "Hide services",
+  },
+};
 /** Referencia estable para "sin scroll-spy" (fuera de la home): un `[]` literal
  *  sería un array nuevo en cada render y reejecutaría el efecto cada vez. */
 const NO_SECTION_IDS: readonly string[] = [];
@@ -180,7 +220,9 @@ export function Nav() {
   const mobileMenuRef = useRef<HTMLElement>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const scrolled = useScrolled();
-  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const locale = useLocale();
+  const t = COPY[locale];
+  const pathname = usePathWithoutLocale();
   const onHome = pathname === "/";
   // El scroll-spy solo tiene sentido en la home: en /servicios/[slug] esos ids
   // no existen en el documento. Fuera de la home, "Servicios" se marca activo
@@ -201,10 +243,10 @@ export function Nav() {
       }
     };
     window.addEventListener("keydown", onKey);
-    // Desde `md` el panel queda oculto por CSS (`md:hidden`), pero el estado
+    // Desde `lg` el panel queda oculto por CSS (`lg:hidden`), pero el estado
     // seguiría abierto y el body bloqueado: al girar el móvil a horizontal o
     // ensanchar la ventana, la página se quedaba sin scroll. Se cierra el menú.
-    const desktop = window.matchMedia("(min-width: 768px)");
+    const desktop = window.matchMedia("(min-width: 1024px)");
     const onBreakpoint = (e: MediaQueryListEvent) => {
       if (e.matches) setOpen(false);
     };
@@ -243,28 +285,38 @@ export function Nav() {
       }`}
     >
       <div className="mx-auto flex h-20 max-w-[1200px] items-center justify-between px-6 md:px-10">
-        <a href="/#top" className={`flex items-center gap-2.5 rounded-md ${FOCUS_RING}`}>
+        <a
+          href={localizePath("/#top", locale)}
+          className={`flex items-center gap-2.5 rounded-md ${FOCUS_RING}`}
+        >
           <span className="grid h-9 w-9 place-items-center rounded-md bg-white p-1 shadow-sm">
             <img src="/images/logo-mark.png" alt="" className="h-full w-full object-contain" />
           </span>
-          <span className="font-display text-body font-semibold tracking-tight">Quimora Tech</span>
+          <span className="whitespace-nowrap font-display text-body font-semibold tracking-tight">
+            Quimora Tech
+          </span>
         </a>
         <nav
           ref={navRef}
-          aria-label="Principal"
-          className="relative hidden items-center gap-6 text-sm md:flex lg:gap-10"
+          aria-label={t.navLabel}
+          className="relative hidden items-center gap-6 whitespace-nowrap text-sm lg:flex xl:gap-10"
         >
           {NAV_LINKS.map((l) => {
             const isActive = active === l.id;
             if (l.id === "soluciones") {
               return (
-                <ServicesNavItem key={l.id} href={l.href} label={l.label} isActive={isActive} />
+                <ServicesNavItem
+                  key={l.id}
+                  href={localizePath(l.href, locale)}
+                  label={t.links[l.id]}
+                  isActive={isActive}
+                />
               );
             }
             return (
               <a
                 key={l.id}
-                href={l.href}
+                href={localizePath(l.href, locale)}
                 data-nav-section={l.id}
                 aria-current={isActive ? "location" : undefined}
                 // El peso de la fuente ya no cambia con el estado activo: al
@@ -275,7 +327,7 @@ export function Nav() {
                   isActive ? "text-brand" : "text-foreground"
                 } ${FOCUS_RING}`}
               >
-                {l.label}
+                {t.links[l.id]}
               </a>
             );
           })}
@@ -296,29 +348,30 @@ export function Nav() {
             } ${box ? "opacity-100" : "opacity-0"}`}
           />
         </nav>
-        <div className="hidden items-center md:flex">
+        <div className="flex items-center gap-3">
+          <LanguageSwitcher />
           <a
-            href="/#contacto"
-            className={`inline-flex h-11 items-center justify-center rounded-md bg-cta px-6 font-display text-sm font-semibold text-white transition duration-200 hover:bg-cta-hover active:scale-[0.98] ${FOCUS_RING}`}
+            href={localizePath("/#contacto", locale)}
+            className={`hidden h-11 items-center justify-center rounded-md bg-cta px-6 font-display text-sm font-semibold text-white transition duration-200 hover:bg-cta-hover active:scale-[0.98] lg:inline-flex ${FOCUS_RING}`}
           >
-            Cotizar
+            {t.cta}
           </a>
+          <button
+            ref={menuButtonRef}
+            onClick={() => setOpen((v) => !v)}
+            className={`grid h-11 w-11 place-items-center rounded-md text-foreground lg:hidden active:scale-[0.98] ${FOCUS_RING}`}
+            aria-label={open ? t.closeMenu : t.openMenu}
+            aria-expanded={open}
+            aria-controls="mobile-menu"
+          >
+            {open ? <X size={22} /> : <Menu size={22} />}
+          </button>
         </div>
-        <button
-          ref={menuButtonRef}
-          onClick={() => setOpen((v) => !v)}
-          className={`grid h-11 w-11 place-items-center rounded-md text-foreground md:hidden active:scale-[0.98] ${FOCUS_RING}`}
-          aria-label={open ? "Cerrar menú" : "Abrir menú"}
-          aria-expanded={open}
-          aria-controls="mobile-menu"
-        >
-          {open ? <X size={22} /> : <Menu size={22} />}
-        </button>
       </div>
       <nav
         ref={mobileMenuRef}
         id="mobile-menu"
-        aria-label="Principal"
+        aria-label={t.navLabel}
         inert={!open}
         aria-hidden={!open}
         // Panel FUERA del flujo (`absolute`, anclado bajo el header sticky): al
@@ -326,7 +379,7 @@ export function Nav() {
         // navegador calculaba el destino del ancla con el menú abierto y, al
         // plegarse, todo subía ~336 px y el usuario aterrizaba a mitad de la
         // sección. Encima del contenido, abrir o cerrar no mueve el documento.
-        className={`absolute inset-x-0 top-full grid overflow-hidden border-hairline bg-background transition-[grid-template-rows] duration-300 ease-out md:hidden ${
+        className={`absolute inset-x-0 top-full grid overflow-hidden border-hairline bg-background transition-[grid-template-rows] duration-300 ease-out lg:hidden ${
           open ? "grid-rows-[1fr] border-y" : "grid-rows-[0fr]"
         }`}
       >
@@ -346,8 +399,10 @@ export function Nav() {
                 return (
                   <MobileServicesItem
                     key={l.id}
-                    href={l.href}
-                    label={l.label}
+                    href={localizePath(l.href, locale)}
+                    label={t.links[l.id]}
+                    showLabel={t.showServices}
+                    hideLabel={t.hideServices}
                     isActive={isActive}
                     onNavigate={() => setOpen(false)}
                   />
@@ -356,23 +411,23 @@ export function Nav() {
               return (
                 <a
                   key={l.id}
-                  href={l.href}
+                  href={localizePath(l.href, locale)}
                   onClick={() => setOpen(false)}
                   aria-current={isActive ? "location" : undefined}
                   className={`rounded-sm py-3 text-ui transition-colors ${
                     isActive ? "text-brand" : "text-foreground"
                   } hover:text-brand ${FOCUS_RING}`}
                 >
-                  {l.label}
+                  {t.links[l.id]}
                 </a>
               );
             })}
             <a
-              href="/#contacto"
+              href={localizePath("/#contacto", locale)}
               onClick={() => setOpen(false)}
               className={`mt-2 inline-flex h-12 items-center justify-center rounded-md bg-cta px-6 font-display text-sm font-semibold text-white transition duration-200 hover:bg-cta-hover active:scale-[0.98] ${FOCUS_RING}`}
             >
-              Cotizar
+              {t.cta}
             </a>
           </div>
         </div>
@@ -404,6 +459,7 @@ function ServicesNavItem({
   const [dismissed, setDismissed] = useState(false);
   const wrapperRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLAnchorElement>(null);
+  const locale = useLocale();
 
   // Listener en `document` y no `onKeyDown` del contenedor: con el menú abierto
   // solo por hover el foco sigue en <body>, y ahí el evento nunca llegaría al
@@ -451,12 +507,12 @@ function ServicesNavItem({
       </a>
       <div className="invisible absolute left-1/2 top-full z-50 w-72 group-data-[dismissed=true]:invisible! group-data-[dismissed=true]:opacity-0! -translate-x-1/2 translate-y-1 pt-3 opacity-0 transition-[opacity,visibility,translate] duration-200 ease-out-strong group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100">
         <div className="rounded-lg border border-hairline bg-background p-2 shadow-xl">
-          {servicesWithPage.map((service) => {
+          {getServicesWithPage(locale).map((service) => {
             const Icon = service.icon;
             return (
               <a
                 key={service.slug}
-                href={`/servicios/${service.slug}`}
+                href={localizePath(`/servicios/${service.slug}`, locale)}
                 className={`flex items-center gap-3 rounded-md px-3 py-2.5 text-sm text-foreground transition-colors hover:bg-brand-soft hover:text-brand ${FOCUS_RING}`}
               >
                 <span className="grid h-8 w-8 shrink-0 place-items-center rounded-md bg-brand-soft text-brand">
@@ -478,15 +534,20 @@ function ServicesNavItem({
 function MobileServicesItem({
   href,
   label,
+  showLabel,
+  hideLabel,
   isActive,
   onNavigate,
 }: {
   href: string;
   label: string;
+  showLabel: string;
+  hideLabel: string;
   isActive: boolean;
   onNavigate: () => void;
 }) {
   const [expanded, setExpanded] = useState(false);
+  const locale = useLocale();
 
   return (
     <div className="border-b border-hairline/60 last:border-b-0">
@@ -504,7 +565,7 @@ function MobileServicesItem({
         <button
           onClick={() => setExpanded((v) => !v)}
           aria-expanded={expanded}
-          aria-label={expanded ? "Ocultar servicios" : "Mostrar servicios"}
+          aria-label={expanded ? hideLabel : showLabel}
           className={`grid h-11 w-11 shrink-0 place-items-center rounded-md text-foreground active:scale-[0.98] ${FOCUS_RING}`}
         >
           <ChevronDown
@@ -520,12 +581,12 @@ function MobileServicesItem({
       >
         <div className="min-h-0">
           <div className="flex flex-col gap-1 pb-3 pl-4">
-            {servicesWithPage.map((service) => {
+            {getServicesWithPage(locale).map((service) => {
               const Icon = service.icon;
               return (
                 <a
                   key={service.slug}
-                  href={`/servicios/${service.slug}`}
+                  href={localizePath(`/servicios/${service.slug}`, locale)}
                   onClick={onNavigate}
                   className={`flex items-center gap-3 rounded-md py-2.5 text-sm text-foreground/85 transition-colors hover:text-brand ${FOCUS_RING}`}
                 >

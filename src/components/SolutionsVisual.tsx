@@ -1,5 +1,11 @@
 import type { CSSProperties } from "react";
 import { useInView } from "../lib/hooks";
+import { useLocale, type Localized } from "../lib/i18n";
+
+const MOCKUP_LABEL: Localized<string> = {
+  es: "Ilustración de una tienda online en una ventana de navegador y en un teléfono, con productos, carrito y botón de compra",
+  en: "Illustration of an online store in a browser window and on a phone, with products, a cart and a buy button",
+};
 
 /** Marco de la ilustración SVG de una tienda online en navegador y móvil. */
 export function SolutionsVisual() {
@@ -19,6 +25,7 @@ export function SolutionsVisual() {
 /** Tienda online en navegador y móvil, con animaciones escalonadas al entrar en pantalla. */
 function SolutionsMockup() {
   const { ref, inView } = useInView<SVGSVGElement>(0.25);
+  const label = MOCKUP_LABEL[useLocale()];
 
   // Con movimiento reducido `useInView` responde `true` de inmediato y las
   // clases `animate-*` quedan neutralizadas en CSS: la ilustración se ve completa.
@@ -35,7 +42,7 @@ function SolutionsMockup() {
       className="absolute inset-0 h-full w-full"
       fill="none"
       role="img"
-      aria-label="Ilustración de una tienda online en una ventana de navegador y en un teléfono, con productos, carrito y botón de compra"
+      aria-label={label}
     >
       {/* Ventana del navegador */}
       <rect

@@ -1,3 +1,12 @@
+import {
+  DEFAULT_LOCALE,
+  HTML_LANG,
+  localizePath,
+  splitLocale,
+  type Locale,
+  type Localized,
+} from "./i18n";
+
 /**
  * Página de error 500 renderizada por el servidor cuando falla el SSR.
  *
@@ -7,13 +16,40 @@
  * enlace a la misma URL, que recarga la página sin ejecutar código. Así
  * tampoco se rompe si algún día se activa una CSP sin `unsafe-inline` para
  * scripts (el <style> sí requeriría un hash o `style-src 'unsafe-inline'`).
+ *
+ * El idioma se deduce de la URL que falló (`/en/…` → inglés).
  */
-export function renderErrorPage(): string {
+const COPY = {
+  es: {
+    title: "Esta página no cargó",
+    body: "Algo falló de nuestro lado. Puedes intentarlo de nuevo o volver al inicio.",
+    retry: "Intentar de nuevo",
+    home: "Volver al inicio",
+  },
+  en: {
+    title: "This page didn't load",
+    body: "Something went wrong on our end. You can try again or go back to the home page.",
+    retry: "Try again",
+    home: "Back to home",
+  },
+} satisfies Localized<Record<string, string>>;
+
+/** Idioma de una petición a partir de su URL; español si la URL no se puede leer. */
+export function localeFromRequest(request: Request): Locale {
+  try {
+    return splitLocale(new URL(request.url).pathname).locale;
+  } catch {
+    return DEFAULT_LOCALE;
+  }
+}
+
+export function renderErrorPage(locale: Locale = DEFAULT_LOCALE): string {
+  const t = COPY[locale];
   return `<!doctype html>
-<html lang="es">
+<html lang="${HTML_LANG[locale]}">
   <head>
     <meta charset="utf-8" />
-    <title>Esta página no cargó · Quimora Tech</title>
+    <title>${t.title} · Quimora Tech</title>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex" />
     <style>
@@ -30,11 +66,11 @@ export function renderErrorPage(): string {
   </head>
   <body>
     <main class="card">
-      <h1>Esta página no cargó</h1>
-      <p>Algo falló de nuestro lado. Puedes intentarlo de nuevo o volver al inicio.</p>
+      <h1>${t.title}</h1>
+      <p>${t.body}</p>
       <div class="actions">
-        <a class="primary" href="">Intentar de nuevo</a>
-        <a class="secondary" href="/">Volver al inicio</a>
+        <a class="primary" href="">${t.retry}</a>
+        <a class="secondary" href="${localizePath("/", locale)}">${t.home}</a>
       </div>
     </main>
   </body>

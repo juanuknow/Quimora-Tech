@@ -10,6 +10,7 @@ import {
   CircleEllipsis,
   type LucideIcon,
 } from "lucide-react";
+import type { Locale, Localized } from "./i18n";
 
 /**
  * Modelo compartido entre la ventana del Diagnóstico y quienes la abren desde
@@ -33,24 +34,64 @@ export interface Option<T extends string> {
   icon: LucideIcon;
 }
 
-export const BUSINESS_OPTIONS: Option<BusinessId>[] = [
-  { id: "tienda-fisica", label: "Tienda física", icon: Store },
-  { id: "tienda-online", label: "Tienda online", icon: ShoppingBag },
-  { id: "restaurante", label: "Restaurante", icon: UtensilsCrossed },
-  { id: "cafeteria", label: "Cafetería", icon: Coffee },
-  { id: "clinica", label: "Clínica", icon: Stethoscope },
-  { id: "abogado", label: "Abogado", icon: Scale },
-  { id: "inmobiliaria", label: "Inmobiliaria", icon: Building2 },
-  { id: "empresa", label: "Empresa", icon: Briefcase },
-  { id: "otro", label: "Otro", icon: CircleEllipsis },
+/** Orden de las opciones e icono de cada una; las etiquetas viven en `BUSINESS_LABEL`. */
+const BUSINESS_BASE: readonly { id: BusinessId; icon: LucideIcon }[] = [
+  { id: "tienda-fisica", icon: Store },
+  { id: "tienda-online", icon: ShoppingBag },
+  { id: "restaurante", icon: UtensilsCrossed },
+  { id: "cafeteria", icon: Coffee },
+  { id: "clinica", icon: Stethoscope },
+  { id: "abogado", icon: Scale },
+  { id: "inmobiliaria", icon: Building2 },
+  { id: "empresa", icon: Briefcase },
+  { id: "otro", icon: CircleEllipsis },
 ];
+
+const BUSINESS_LABEL: Localized<Record<BusinessId, string>> = {
+  es: {
+    "tienda-fisica": "Tienda física",
+    "tienda-online": "Tienda online",
+    restaurante: "Restaurante",
+    cafeteria: "Cafetería",
+    clinica: "Clínica",
+    abogado: "Abogado",
+    inmobiliaria: "Inmobiliaria",
+    empresa: "Empresa",
+    otro: "Otro",
+  },
+  en: {
+    "tienda-fisica": "Brick-and-mortar store",
+    "tienda-online": "Online store",
+    restaurante: "Restaurant",
+    cafeteria: "Café",
+    clinica: "Clinic",
+    abogado: "Law practice",
+    inmobiliaria: "Real estate agency",
+    empresa: "Company",
+    otro: "Other",
+  },
+};
+
+/** Identificadores válidos, en orden; no dependen del idioma (validación de respuestas guardadas). */
+export const BUSINESS_IDS: readonly BusinessId[] = BUSINESS_BASE.map((b) => b.id);
+
+function buildBusinessOptions(locale: Locale): readonly Option<BusinessId>[] {
+  return BUSINESS_BASE.map((b) => ({ ...b, label: BUSINESS_LABEL[locale][b.id] }));
+}
+
+export const BUSINESS_OPTIONS: Localized<readonly Option<BusinessId>[]> = {
+  es: buildBusinessOptions("es"),
+  en: buildBusinessOptions("en"),
+};
 
 /**
  * Texto de apoyo aprobado en la spec (FR-003). Lo usan la sección
  * `#diagnostico` y la pregunta 1 de la ventana (FR-003b).
  */
-export const DIAGNOSIS_INTRO =
-  "Descubre qué oportunidades tiene tu negocio para crecer con tecnología. Responde unas preguntas y recibe una recomendación personalizada, completamente gratis.";
+export const DIAGNOSIS_INTRO: Localized<string> = {
+  es: "Descubre qué oportunidades tiene tu negocio para crecer con tecnología. Responde unas preguntas y recibe una recomendación personalizada, completamente gratis.",
+  en: "Discover the opportunities your business has to grow with technology. Answer a few questions and get a personalized recommendation, completely free.",
+};
 
 export const DIAGNOSIS_START_EVENT = "diagnosis:start";
 

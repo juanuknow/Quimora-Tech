@@ -1,37 +1,41 @@
-import { WhyQuimora } from "../components/WhyQuimora";
-import { Guidance } from "../components/Guidance";
+import { WhyQuimora } from "../../components/WhyQuimora";
+import { Guidance } from "../../components/Guidance";
 import { createFileRoute } from "@tanstack/react-router";
-import { DiagnosisDialog } from "../components/DiagnosisDialog";
-import { ReadingProgress } from "../components/ReadingProgress";
-import { Showcase3D } from "../components/Showcase3D";
-import { SoftwareSolutions } from "../components/SoftwareSolutions";
-import { FloatingDiagnosis } from "../components/FloatingDiagnosis";
-import { FloatingWhatsApp } from "../components/FloatingWhatsApp";
-import { TopBar } from "../components/TopBar";
-import { Nav } from "../components/Nav";
-import { Hero } from "../components/Hero";
-import { Timeline } from "../components/Timeline";
-import { Pricing } from "../components/Pricing";
-import { FAQ } from "../components/FAQ";
-import { Contact } from "../components/Contact";
-import { Footer } from "../components/Footer";
+import { DiagnosisDialog } from "../../components/DiagnosisDialog";
+import { ReadingProgress } from "../../components/ReadingProgress";
+import { Showcase3D } from "../../components/Showcase3D";
+import { SoftwareSolutions } from "../../components/SoftwareSolutions";
+import { FloatingDiagnosis } from "../../components/FloatingDiagnosis";
+import { FloatingWhatsApp } from "../../components/FloatingWhatsApp";
+import { TopBar } from "../../components/TopBar";
+import { Nav } from "../../components/Nav";
+import { Hero } from "../../components/Hero";
+import { Timeline } from "../../components/Timeline";
+import { Pricing } from "../../components/Pricing";
+import { FAQ } from "../../components/FAQ";
+import { Contact } from "../../components/Contact";
+import { Footer } from "../../components/Footer";
+import { localizedHead, routeLocale, useLocale, type Localized } from "../../lib/i18n";
 
-export const Route = createFileRoute("/")({
-  head: () => ({
-    meta: [{ property: "og:url", content: "https://quimoratech.com/" }],
-    links: [{ rel: "canonical", href: "https://quimoratech.com/" }],
-  }),
+export const Route = createFileRoute("/{-$locale}/")({
+  head: ({ params }) => localizedHead("/", routeLocale(params)),
   component: LandingPage,
 });
 
+const SKIP_LINK: Localized<string> = {
+  es: "Saltar al contenido principal",
+  en: "Skip to main content",
+};
+
 function LandingPage() {
+  const locale = useLocale();
   return (
     <div className="min-h-screen bg-background text-foreground font-sans">
       <a
         href="#main"
         className="sr-only focus-visible:not-sr-only focus-visible:fixed focus-visible:left-4 focus-visible:top-4 focus-visible:z-50 focus-visible:rounded-md focus-visible:bg-brand focus-visible:px-4 focus-visible:py-3 focus-visible:text-sm focus-visible:font-semibold focus-visible:text-primary-foreground"
       >
-        Saltar al contenido principal
+        {SKIP_LINK[locale]}
       </a>
       <ReadingProgress />
       <TopBar />

@@ -1,22 +1,84 @@
+import { SplitMask } from "./SplitMask";
 import { useState, type KeyboardEvent } from "react";
 import { Check, ChevronLeft, ChevronRight, Gift } from "lucide-react";
 import { FOCUS_RING, trackEvent, whatsappHref } from "../lib/site";
-import { PLANS, PLAN_INCLUDES } from "../lib/pricing-data";
+import { getPlanName, getPlans, PLAN_INCLUDES, type Plan } from "../lib/pricing-data";
+import { useLocale, type Localized } from "../lib/i18n";
 
-const INITIAL_PLAN = Math.max(
-  0,
-  PLANS.findIndex((plan) => plan.defaultSelected),
-);
+const es = {
+  title: "Elige el alcance que necesita tu negocio",
+  subtitle:
+    "Precios claros desde el inicio. Elige un plan para ver su precio y todo lo que incluye.",
+  previousPlan: (name: string) => `Plan anterior: ${name}`,
+  nextPlan: (name: string) => `Plan siguiente: ${name}`,
+  plansLabel: "Planes",
+  quotedTab: "A cotizar",
+  position: (current: number, total: number) => `Plan ${current} de ${total}`,
+  customMessage: "Hola, quiero cotizar un proyecto a medida",
+  planMessage: (name: string) => `Hola, me interesa el plan ${name}`,
+  delivery: "Entrega",
+  support: "Soporte",
+  customCta: "Cotizar por WhatsApp",
+  planCta: (name: string) => `Quiero el plan ${name} →`,
+  confirmNote: "Confirmamos alcance y precio final antes de empezar.",
+  whatYouGet: "Lo que obtienes",
+  includesAll: (what: string) => `＋ Todo lo incluido en ${what}`,
+  allPlans: "En todos los planes",
+  maintenanceTitle: "¿Ya tienes tu web funcionando?",
+  maintenanceBody:
+    "Cotizamos el mantenimiento mensual según las tareas que necesites, como actualizaciones, respaldos o cambios de contenido.",
+  maintenanceCta: "Cotizar mantenimiento",
+};
+const COPY: Localized<typeof es> = {
+  es,
+  en: {
+    title: "Choose the scope your business needs",
+    subtitle:
+      "Clear pricing from the start. Pick a plan to see its price and everything it includes.",
+    previousPlan: (name) => `Previous plan: ${name}`,
+    nextPlan: (name) => `Next plan: ${name}`,
+    plansLabel: "Plans",
+    quotedTab: "Quoted",
+    position: (current, total) => `Plan ${current} of ${total}`,
+    customMessage: "Hi, I'd like a quote for a custom project",
+    planMessage: (name) => `Hi, I'm interested in the ${name} plan`,
+    delivery: "Delivery",
+    support: "Support",
+    customCta: "Get a quote on WhatsApp",
+    planCta: (name) => `I want the ${name} plan →`,
+    confirmNote: "We confirm the scope and final price before we start.",
+    whatYouGet: "What you get",
+    includesAll: (what) => `＋ Everything in ${what}`,
+    allPlans: "In every plan",
+    maintenanceTitle: "Already have a website up and running?",
+    maintenanceBody:
+      "We quote monthly maintenance based on the tasks you need, such as updates, backups or content changes.",
+    maintenanceCta: "Get a maintenance quote",
+  },
+};
 
 export function Pricing() {
-  const [activeIndex, setActiveIndex] = useState(INITIAL_PLAN);
-  const previousIndex = (activeIndex - 1 + PLANS.length) % PLANS.length;
-  const nextIndex = (activeIndex + 1) % PLANS.length;
+  const locale = useLocale();
+  const t = COPY[locale];
+  const plans = getPlans(locale);
+  const [activeIndex, setActiveIndex] = useState(() =>
+    Math.max(
+      0,
+      plans.findIndex((plan) => plan.defaultSelected),
+    ),
+  );
+  const previousIndex = (activeIndex - 1 + plans.length) % plans.length;
+  const nextIndex = (activeIndex + 1) % plans.length;
+
+  /** Lo que incluye un plan: el nombre del plan base en este idioma, o la nota libre. */
+  const includesLabel = (plan: Plan) =>
+    plan.includesPlan ? getPlanName(plan.includesPlan, locale) : plan.includesNote;
 
   function selectPlan(index: number, focus = false) {
     if (index !== activeIndex) {
       setActiveIndex(index);
-      trackEvent("pricing_plan_select", { plan: PLANS[index].name });
+      // `id` estable (nombre en español): el evento no cambia con el idioma.
+      trackEvent("pricing_plan_select", { plan: plans[index].id });
     }
     if (focus) {
       const tab = document.getElementById(`pricing-tab-${index}`);
@@ -28,10 +90,10 @@ export function Pricing() {
   function onTabKeyDown(event: KeyboardEvent<HTMLButtonElement>) {
     const index = Number(event.currentTarget.dataset.index);
     let destination: number | undefined;
-    if (event.key === "ArrowRight") destination = (index + 1) % PLANS.length;
-    if (event.key === "ArrowLeft") destination = (index - 1 + PLANS.length) % PLANS.length;
+    if (event.key === "ArrowRight") destination = (index + 1) % plans.length;
+    if (event.key === "ArrowLeft") destination = (index - 1 + plans.length) % plans.length;
     if (event.key === "Home") destination = 0;
-    if (event.key === "End") destination = PLANS.length - 1;
+    if (event.key === "End") destination = plans.length - 1;
     if (destination !== undefined) {
       event.preventDefault();
       selectPlan(destination, true);
@@ -46,11 +108,12 @@ export function Pricing() {
     <section id="precios" className="border-t border-hairline bg-background">
       <div className="mx-auto max-w-[1200px] px-6 py-24 md:px-10 md:py-28">
         <div className="mx-auto max-w-2xl text-center">
-          <h2 className="font-display text-3xl font-semibold leading-[1.2] tracking-tight text-brand md:text-display">
-            Elige el alcance que necesita tu negocio
-          </h2>
+          <SplitMask
+            text={t.title}
+            className="font-display text-3xl font-semibold leading-[1.2] tracking-tight text-brand md:text-display"
+          />
           <p className="mx-auto mt-4 max-w-xl text-base text-foreground/80 md:text-body">
-            Precios claros desde el inicio. Elige un plan para ver su precio y todo lo que incluye.
+            {t.subtitle}
           </p>
         </div>
 
@@ -58,19 +121,19 @@ export function Pricing() {
           <button
             type="button"
             onClick={() => movePlan(previousIndex)}
-            aria-label={`Plan anterior: ${PLANS[previousIndex].name}`}
+            aria-label={t.previousPlan(plans[previousIndex].name)}
             className={`hidden h-11 w-11 shrink-0 place-items-center rounded-full border border-hairline bg-background text-brand transition-colors hover:bg-brand-soft md:grid ${FOCUS_RING}`}
           >
             <ChevronLeft size={20} aria-hidden="true" />
           </button>
           <div
             role="tablist"
-            aria-label="Planes"
+            aria-label={t.plansLabel}
             className="flex min-w-0 flex-1 snap-x snap-mandatory gap-2 overflow-x-auto scroll-smooth px-1 py-2 md:grid md:grid-cols-4 md:overflow-visible"
           >
-            {PLANS.map((item, index) => (
+            {plans.map((item, index) => (
               <button
-                key={item.name}
+                key={item.id}
                 id={`pricing-tab-${index}`}
                 type="button"
                 role="tab"
@@ -92,7 +155,7 @@ export function Pricing() {
                     activeIndex === index ? "text-white/80" : "text-muted-foreground"
                   }`}
                 >
-                  {item.name === "A Medida" ? "A cotizar" : item.price}
+                  {item.quoted ? t.quotedTab : item.price}
                 </span>
               </button>
             ))}
@@ -100,7 +163,7 @@ export function Pricing() {
           <button
             type="button"
             onClick={() => movePlan(nextIndex)}
-            aria-label={`Plan siguiente: ${PLANS[nextIndex].name}`}
+            aria-label={t.nextPlan(plans[nextIndex].name)}
             className={`hidden h-11 w-11 shrink-0 place-items-center rounded-full border border-hairline bg-background text-brand transition-colors hover:bg-brand-soft md:grid ${FOCUS_RING}`}
           >
             <ChevronRight size={20} aria-hidden="true" />
@@ -112,23 +175,21 @@ export function Pricing() {
           aria-live="polite"
           aria-atomic="true"
         >
-          Plan {activeIndex + 1} de {PLANS.length}
+          {t.position(activeIndex + 1, plans.length)}
         </p>
 
         <div
           id="pricing-panels"
           className="mt-5 grid overflow-hidden rounded-2xl border border-hairline bg-background"
         >
-          {PLANS.map((panelPlan, index) => {
+          {plans.map((panelPlan, index) => {
             const isActive = activeIndex === index;
-            const message =
-              panelPlan.name === "A Medida"
-                ? "Hola, quiero cotizar un proyecto a medida"
-                : `Hola, me interesa el plan ${panelPlan.name}`;
+            const message = panelPlan.quoted ? t.customMessage : t.planMessage(panelPlan.name);
+            const includes = includesLabel(panelPlan);
 
             return (
               <div
-                key={panelPlan.name}
+                key={panelPlan.id}
                 id={`pricing-panel-${index}`}
                 role="tabpanel"
                 aria-labelledby={`pricing-tab-${index}`}
@@ -140,9 +201,12 @@ export function Pricing() {
                   <p className="font-display text-xs font-bold uppercase tracking-wider text-foreground/70">
                     {panelPlan.audience}
                   </p>
-                  <h3 className="mt-2 font-display text-2xl font-bold tracking-tight text-brand">
-                    {panelPlan.name}
-                  </h3>
+                  <SplitMask
+                    key={panelPlan.name}
+                    as="h3"
+                    text={panelPlan.name}
+                    className="mt-2 font-display text-2xl font-bold tracking-tight text-brand"
+                  />
                   <p className="mt-5 font-display text-3xl font-bold leading-tight text-brand md:text-4xl">
                     {panelPlan.price}
                     <span className="mt-1 block font-sans text-sm font-normal text-foreground/70">
@@ -160,11 +224,11 @@ export function Pricing() {
                   </p>
                   <dl className="mt-5 flex flex-wrap gap-x-6 gap-y-3 border-t border-hairline pt-4 text-sm text-foreground/80">
                     <div>
-                      <dt>Entrega</dt>
+                      <dt>{t.delivery}</dt>
                       <dd className="font-semibold text-brand">{panelPlan.delivery}</dd>
                     </div>
                     <div>
-                      <dt>Soporte</dt>
+                      <dt>{t.support}</dt>
                       <dd className="font-semibold text-brand">{panelPlan.support}</dd>
                     </div>
                   </dl>
@@ -173,26 +237,22 @@ export function Pricing() {
                       href={whatsappHref(message)}
                       target="_blank"
                       rel="noopener noreferrer"
-                      onClick={() => trackEvent("pricing_plan_cta", { plan: panelPlan.name })}
+                      onClick={() => trackEvent("pricing_plan_cta", { plan: panelPlan.id })}
                       className={`inline-flex min-h-12 w-full items-center justify-center rounded-md bg-cta px-5 py-3 text-center font-display text-sm font-semibold text-white transition-colors hover:bg-cta-hover active:scale-[0.98] ${FOCUS_RING}`}
                     >
-                      {panelPlan.name === "A Medida"
-                        ? "Cotizar por WhatsApp"
-                        : `Quiero el plan ${panelPlan.name} →`}
+                      {panelPlan.quoted ? t.customCta : t.planCta(panelPlan.name)}
                     </a>
-                    <p className="mt-2 text-center text-xs text-foreground/70">
-                      Confirmamos alcance y precio final antes de empezar.
-                    </p>
+                    <p className="mt-2 text-center text-xs text-foreground/70">{t.confirmNote}</p>
                   </div>
                 </div>
 
                 <div className="flex flex-col p-6 sm:p-8 md:p-10">
                   <h4 className="font-display text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                    Lo que obtienes
+                    {t.whatYouGet}
                   </h4>
-                  {(panelPlan.includesPlan || panelPlan.includesNote) && (
+                  {includes && (
                     <p className="mt-4 inline-flex items-center rounded-lg border border-dashed border-hairline bg-brand-soft px-3 py-2 text-sm font-semibold text-brand">
-                      ＋ Todo lo incluido en {panelPlan.includesPlan ?? panelPlan.includesNote}
+                      {t.includesAll(includes)}
                     </p>
                   )}
                   {/* Cuatro filas reparten la lista más larga en dos columnas; las listas cortas comienzan arriba sin dejar un hueco al final. */}
@@ -219,18 +279,18 @@ export function Pricing() {
           <button
             type="button"
             onClick={() => movePlan(previousIndex)}
-            aria-label={`Plan anterior: ${PLANS[previousIndex].name}`}
+            aria-label={t.previousPlan(plans[previousIndex].name)}
             className={`grid h-11 w-11 place-items-center rounded-full border border-hairline bg-background text-brand transition-colors hover:bg-brand-soft ${FOCUS_RING}`}
           >
             <ChevronLeft size={20} aria-hidden="true" />
           </button>
           <span className="text-xs text-muted-foreground" aria-hidden="true">
-            {activeIndex + 1} / {PLANS.length}
+            {activeIndex + 1} / {plans.length}
           </span>
           <button
             type="button"
             onClick={() => movePlan(nextIndex)}
-            aria-label={`Plan siguiente: ${PLANS[nextIndex].name}`}
+            aria-label={t.nextPlan(plans[nextIndex].name)}
             className={`grid h-11 w-11 place-items-center rounded-full border border-hairline bg-background text-brand transition-colors hover:bg-brand-soft ${FOCUS_RING}`}
           >
             <ChevronRight size={20} aria-hidden="true" />
@@ -238,8 +298,8 @@ export function Pricing() {
         </div>
 
         <div className="mt-8 flex flex-wrap items-center justify-center gap-x-5 gap-y-3 border-t border-hairline pt-6 text-sm text-foreground/80">
-          <strong className="font-display font-semibold text-brand">En todos los planes</strong>
-          {PLAN_INCLUDES.map((item) => (
+          <strong className="font-display font-semibold text-brand">{t.allPlans}</strong>
+          {PLAN_INCLUDES[locale].map((item) => (
             <span key={item} className="inline-flex items-center gap-1.5">
               <Check size={15} aria-hidden="true" className="shrink-0 text-brand" />
               {item}
@@ -249,19 +309,18 @@ export function Pricing() {
 
         <div className="mx-auto mt-10 flex max-w-3xl flex-col items-center justify-between gap-5 rounded-2xl border border-hairline bg-brand-soft/40 p-6 text-center sm:flex-row sm:text-left md:p-8">
           <div>
-            <h3 className="font-display text-lg font-semibold text-brand">
-              ¿Ya tienes tu web funcionando?
-            </h3>
-            <p className="mt-1.5 text-sm leading-[1.6] text-foreground/75">
-              Cotizamos el mantenimiento mensual según las tareas que necesites, como
-              actualizaciones, respaldos o cambios de contenido.
-            </p>
+            <SplitMask
+              as="h3"
+              text={t.maintenanceTitle}
+              className="font-display text-lg font-semibold text-brand"
+            />
+            <p className="mt-1.5 text-sm leading-[1.6] text-foreground/75">{t.maintenanceBody}</p>
           </div>
           <a
             href="#contacto"
             className={`inline-flex h-12 shrink-0 items-center justify-center rounded-md border-2 border-brand px-6 font-display text-sm font-semibold text-brand transition duration-200 hover:bg-brand-soft active:scale-[0.98] ${FOCUS_RING}`}
           >
-            Cotizar mantenimiento
+            {t.maintenanceCta}
           </a>
         </div>
       </div>

@@ -1,7 +1,8 @@
-import { HERO_DEMOS } from "../../lib/hero-demo-data";
+import { getHeroDemo } from "../../lib/hero-demo-data";
+import { useLocale } from "../../lib/i18n";
 
 export function ClinicDemo() {
-  const data = HERO_DEMOS.clinicas;
+  const data = getHeroDemo("clinicas", useLocale());
   return (
     <div className={"body"}>
       <div className={"doc"}>

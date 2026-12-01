@@ -1,53 +1,104 @@
+import { SplitMask } from "./SplitMask";
 import type { CSSProperties } from "react";
-import { MessageCircle, Code2, Rocket, TrendingUp } from "lucide-react";
+import { MessageCircle, Code2, Rocket, TrendingUp, type LucideIcon } from "lucide-react";
 import { useInView } from "../lib/hooks";
+import { useLocale, type Localized } from "../lib/i18n";
 
 /* -------------------- Timeline (signature) -------------------- */
-const STEPS = [
-  {
-    week: "ETAPA 1",
-    icon: MessageCircle,
-    accent: false,
-    title: "Diagnóstico",
-    body: "Escuchamos tus metas, analizamos tu competencia y definimos la estrategia.",
+type StepId = "diagnostico" | "desarrollo" | "lanzamiento" | "soporte";
+
+/** Datos de cada etapa que no dependen del idioma. */
+const STEP_BASE: readonly { id: StepId; icon: LucideIcon; accent: boolean }[] = [
+  { id: "diagnostico", icon: MessageCircle, accent: false },
+  { id: "desarrollo", icon: Code2, accent: false },
+  { id: "lanzamiento", icon: Rocket, accent: true },
+  { id: "soporte", icon: TrendingUp, accent: false },
+];
+
+type StepCopy = { week: string; title: string; body: string };
+
+const es = {
+  eyebrow: "Alcance y plazo acordados antes de empezar",
+  title: "Crecer es Simple",
+  intro:
+    "Plazos orientativos de 2 a 4 semanas según el plan; los proyectos a medida tienen su propio calendario. Empezamos cuando recibimos el contenido y la información acordados.",
+  steps: {
+    diagnostico: {
+      week: "ETAPA 1",
+      title: "Diagnóstico",
+      body: "Escuchamos tus metas, analizamos tu competencia y definimos la estrategia.",
+    },
+    desarrollo: {
+      week: "ETAPA 2",
+      title: "Desarrollo",
+      body: "Diseñamos y desarrollamos tu web con las últimas tecnologías, optimizada desde el inicio.",
+    },
+    lanzamiento: {
+      week: "ETAPA 3",
+      title: "Lanzamiento",
+      body: "Revisamos contigo la web y la publicamos conforme al alcance acordado.",
+    },
+    soporte: {
+      week: "DESPUÉS",
+      title: "Soporte y mantenimiento",
+      body: "El soporte de lanzamiento depende del plan. El mantenimiento y las mejoras se acuerdan en la propuesta.",
+    },
+  } as Record<StepId, StepCopy>,
+};
+const COPY: Localized<typeof es> = {
+  es,
+  en: {
+    eyebrow: "Scope and timeline agreed before we start",
+    title: "Growing Is Simple",
+    intro:
+      "Estimated timelines of 2 to 4 weeks depending on the plan; custom projects have their own schedule. We start once we receive the agreed content and information.",
+    steps: {
+      diagnostico: {
+        week: "STAGE 1",
+        title: "Discovery",
+        body: "We listen to your goals, analyze your competition and define the strategy.",
+      },
+      desarrollo: {
+        week: "STAGE 2",
+        title: "Development",
+        body: "We design and build your website with modern technology, optimized from the start.",
+      },
+      lanzamiento: {
+        week: "STAGE 3",
+        title: "Launch",
+        body: "We review the website with you and publish it according to the agreed scope.",
+      },
+      soporte: {
+        week: "AFTER",
+        title: "Support and maintenance",
+        body: "Launch support depends on the plan. Maintenance and improvements are agreed in the proposal.",
+      },
+    },
   },
-  {
-    week: "ETAPA 2",
-    icon: Code2,
-    accent: false,
-    title: "Desarrollo",
-    body: "Diseñamos y desarrollamos tu web con las últimas tecnologías, optimizada desde el inicio.",
-  },
-  {
-    week: "ETAPA 3",
-    icon: Rocket,
-    accent: true,
-    title: "Lanzamiento",
-    body: "Revisamos contigo la web y la publicamos conforme al alcance acordado.",
-  },
-  {
-    week: "DESPUÉS",
-    icon: TrendingUp,
-    accent: false,
-    title: "Soporte y mantenimiento",
-    body: "El soporte de lanzamiento depende del plan. El mantenimiento y las mejoras se acuerdan en la propuesta.",
-  },
-] as const;
+};
+
+type Step = (typeof STEP_BASE)[number] & StepCopy;
+
+function useSteps(): readonly Step[] {
+  const { steps } = COPY[useLocale()];
+  return STEP_BASE.map((base) => ({ ...base, ...steps[base.id] }));
+}
 
 export function Timeline() {
+  const t = COPY[useLocale()];
   return (
     <section id="nosotros" className="border-t border-hairline bg-hairline/60">
       <div className="mx-auto max-w-[1200px] px-6 py-24 md:px-10 md:py-28">
         <div className="text-center">
           <p className="font-display text-sm font-semibold uppercase tracking-[0.14em] text-accent-strong">
-            Alcance y plazo acordados antes de empezar
+            {t.eyebrow}
           </p>
-          <h2 className="mt-4 font-display text-3xl font-semibold leading-[1.2] tracking-tight text-brand md:text-display">
-            Crecer es Simple
-          </h2>
+          <SplitMask
+            text={t.title}
+            className="mt-4 font-display text-3xl font-semibold leading-[1.2] tracking-tight text-brand md:text-display"
+          />
           <p className="mx-auto mt-4 max-w-2xl text-ui leading-relaxed text-foreground/75">
-            Plazos orientativos de 2 a 4 semanas según el plan; los proyectos a medida tienen su
-            propio calendario. Empezamos cuando recibimos el contenido y la información acordados.
+            {t.intro}
           </p>
         </div>
 
@@ -77,6 +128,7 @@ const stepPopDelay = (i: number) => 50 + i * 300;
 
 function TimelineDesktop() {
   const { ref, inView } = useInView<HTMLDivElement>(0.35);
+  const steps = useSteps();
 
   return (
     <div ref={ref} className="relative mt-20 hidden md:block">
@@ -89,8 +141,8 @@ function TimelineDesktop() {
         }`}
       />
       <div className="relative grid grid-cols-4 gap-6">
-        {STEPS.map(({ week, icon: Icon, accent, title, body }, i) => (
-          <div key={title} className="flex flex-col items-center text-center">
+        {steps.map(({ id, week, icon: Icon, accent, title, body }, i) => (
+          <div key={id} className="flex flex-col items-center text-center">
             <div
               style={{ "--delay": `${stepPopDelay(i)}ms` } as CSSProperties}
               className={`relative z-10 grid h-16 w-16 place-items-center rounded-full border-2 ${
@@ -104,7 +156,11 @@ function TimelineDesktop() {
             <p className="mt-6 font-display text-xs font-semibold uppercase tracking-[0.14em] text-brand">
               {week}
             </p>
-            <h3 className="mt-2 font-display text-xl font-semibold text-foreground">{title}</h3>
+            <SplitMask
+              as="h3"
+              text={title}
+              className="mt-2 font-display text-xl font-semibold text-foreground"
+            />
             <p className="mt-2 max-w-[240px] text-sm leading-[1.6] text-foreground/75">{body}</p>
           </div>
         ))}
@@ -115,6 +171,7 @@ function TimelineDesktop() {
 
 function TimelineMobile() {
   const { ref, inView } = useInView<HTMLDivElement>(0.05);
+  const steps = useSteps();
 
   // La línea decorativa vive FUERA del <ol>: un <ol> solo admite <li> como hijos
   // directos (regla `list` de axe/Lighthouse). El wrapper es el que se observa y
@@ -132,8 +189,8 @@ function TimelineMobile() {
         }`}
       />
       <ol className="relative space-y-8">
-        {STEPS.map((step) => (
-          <TimelineMobileStep key={step.title} step={step} />
+        {steps.map((step) => (
+          <TimelineMobileStep key={step.id} step={step} />
         ))}
       </ol>
     </div>
@@ -145,7 +202,7 @@ function TimelineMobile() {
  * observa su propio elemento para que el ícono aparezca al llegar a él, en vez
  * de haberse animado ya fuera de vista.
  */
-function TimelineMobileStep({ step }: { step: (typeof STEPS)[number] }) {
+function TimelineMobileStep({ step }: { step: Step }) {
   const { week, icon: Icon, accent, title, body } = step;
   const { ref, inView } = useInView<HTMLLIElement>(0.5);
 
@@ -162,7 +219,11 @@ function TimelineMobileStep({ step }: { step: (typeof STEPS)[number] }) {
         <p className="font-display text-note font-semibold uppercase tracking-[0.14em] text-brand">
           {week}
         </p>
-        <h3 className="mt-1 font-display text-lg font-semibold text-foreground">{title}</h3>
+        <SplitMask
+          as="h3"
+          text={title}
+          className="mt-1 font-display text-lg font-semibold text-foreground"
+        />
         <p className="mt-1 text-ui leading-[1.6] text-foreground/75">{body}</p>
       </div>
     </li>

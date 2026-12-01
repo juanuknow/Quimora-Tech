@@ -1,7 +1,8 @@
-import { HERO_DEMOS } from "../../lib/hero-demo-data";
+import { getHeroDemo } from "../../lib/hero-demo-data";
+import { useLocale } from "../../lib/i18n";
 
 export function RealEstateDemo() {
-  const data = HERO_DEMOS.inmobiliarias;
+  const data = getHeroDemo("inmobiliarias", useLocale());
   return (
     <div className="body real-estate-body">
       <div className={"filters"}>
