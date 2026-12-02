@@ -4,8 +4,8 @@ import { FOCUS_RING } from "../lib/site";
 import { useLocale, type Localized } from "../lib/i18n";
 
 const es = {
-  titleStart: "Páginas Web que Convierten",
-  titleEnd: "tus Visitantes en Clientes Reales",
+  titleStart: "Tu web actual no te trae clientes.",
+  titleEnd: "La reconstruimos para que sí.",
   subtitle:
     "Diseñamos y desarrollamos páginas web en Cali, rápidas y optimizadas para celulares, para hacer crecer tu negocio en internet sin dolores de cabeza técnicos.",
   primaryCta: "Solicitar mi cotización gratis",
@@ -14,8 +14,8 @@ const es = {
 const COPY: Localized<typeof es> = {
   es,
   en: {
-    titleStart: "Websites That Turn",
-    titleEnd: "Your Visitors into Real Customers",
+    titleStart: "Your current website isn't bringing you customers.",
+    titleEnd: "We rebuild it so it does.",
     subtitle:
       "We design and build fast, mobile-optimized websites from Cali, Colombia, to grow your business online without the technical headaches.",
     primaryCta: "Request my free quote",
@@ -30,6 +30,7 @@ export function Hero() {
     <section id="top" className="relative overflow-hidden">
       <div className="mx-auto grid max-w-[1200px] items-center gap-12 px-6 py-20 lg:grid-cols-[1.15fr_1fr] md:px-10 md:py-28">
         <div className="relative z-10 min-w-0">
+          <span aria-hidden="true" className="mb-6 block h-1 w-16 rounded-full bg-accent-teal" />
           <SplitMask
             as="h1"
             immediate

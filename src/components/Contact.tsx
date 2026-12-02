@@ -56,7 +56,6 @@ const es = {
   sendAnother: "Enviar otro mensaje",
   nameLabel: "Nombre",
   namePlaceholder: "Tu nombre",
-  businessLabel: "Nombre de tu negocio (opcional)",
   contactLegend: "¿Cómo te contactamos?",
   contactHelp: "Déjanos tu WhatsApp, tu correo o ambos.",
   phoneLabel: "WhatsApp",
@@ -107,7 +106,6 @@ const COPY: Localized<typeof es> = {
     sendAnother: "Send another message",
     nameLabel: "Name",
     namePlaceholder: "Your name",
-    businessLabel: "Your business name (optional)",
     contactLegend: "How should we contact you?",
     contactHelp: "Leave us your WhatsApp, your email or both.",
     phoneLabel: "WhatsApp",
@@ -129,7 +127,6 @@ const COPY: Localized<typeof es> = {
 
 const EMPTY_FORM = {
   name: "",
-  business: "",
   phone: "",
   email: "",
   need: "",
@@ -197,7 +194,6 @@ export function Contact() {
     setSubmitError(false);
     const data = {
       name: form.name.trim(),
-      business: form.business.trim(),
       phone: form.phone.trim(),
       email: form.email.trim(),
       need: form.need.trim(),
@@ -226,7 +222,6 @@ export function Contact() {
         headers: { Accept: "application/json", "Content-Type": "application/json" },
         body: JSON.stringify({
           name: data.name,
-          ...(data.business && { business: data.business }),
           ...(data.phone && { phone: data.phone }),
           ...(data.email && { email: data.email }),
           need: needLabel,
@@ -408,25 +403,6 @@ export function Contact() {
                       {errors.name}
                     </p>
                   )}
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="cf-business"
-                    className="font-display text-sm font-medium text-foreground"
-                  >
-                    {t.businessLabel}
-                  </label>
-                  <input
-                    id="cf-business"
-                    name="business"
-                    type="text"
-                    autoComplete="organization"
-                    maxLength={80}
-                    value={form.business}
-                    onChange={update("business")}
-                    className={`mt-2 ${fieldBase} border-input`}
-                  />
                 </div>
 
                 <fieldset className="min-w-0">

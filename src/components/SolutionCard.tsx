@@ -21,7 +21,7 @@ export function SolutionCard({ solution }: { solution: Service }) {
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_-10%,rgba(255,255,255,0.14),transparent_65%)] opacity-0 transition-opacity duration-300 group-hover:opacity-100"
       />
-      <div className="relative grid h-11 w-11 place-items-center rounded-lg border border-white/10 bg-white/10 text-white transition-colors duration-200 group-hover:bg-white group-hover:text-brand-dark">
+      <div className="relative grid h-11 w-11 place-items-center rounded-lg border border-accent-teal/30 bg-accent-teal/10 text-accent-teal transition-colors duration-200 group-hover:border-accent-teal group-hover:bg-accent-teal group-hover:text-brand-dark">
         <Icon size={21} strokeWidth={1.8} />
       </div>
       <SplitMask

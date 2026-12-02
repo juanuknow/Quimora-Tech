@@ -103,6 +103,7 @@
   --color-cta: var(--cta);
   --color-cta-hover: var(--cta-hover);
   --color-success: var(--success);
+  --color-accent-teal: var(--accent-teal);
   --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
   /*
@@ -154,6 +155,12 @@
   --cta: #18181b; /* zinc-900 — primary CTA fill */
   --cta-hover: #000000; /* pure black on hover */
   --success: #10b981;
+  /*
+   * Acento de marca (paleta Vichy). Solo decorativo o sobre fondos oscuros:
+   * ~7:1 sobre zinc-950, pero ~2,8:1 sobre blanco, así que nunca como color de
+   * texto sobre claro ni como fondo de un botón con texto blanco.
+   */
+  --accent-teal: #05ad98;
   --hairline: #e4e4e7; /* zinc-200 — hairline borders */
   --card: #ffffff;
   --card-foreground: #27272a;
