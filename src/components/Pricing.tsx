@@ -1,8 +1,14 @@
 import { SplitMask } from "./SplitMask";
 import { useState, type KeyboardEvent } from "react";
-import { Check, ChevronLeft, ChevronRight, Gift } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, Gift, X } from "lucide-react";
 import { FOCUS_RING, trackEvent, whatsappHref } from "../lib/site";
-import { getPlanName, getPlans, PLAN_INCLUDES, type Plan } from "../lib/pricing-data";
+import {
+  getPlanName,
+  getPlans,
+  PLAN_EXCLUDES,
+  PLAN_INCLUDES,
+  type Plan,
+} from "../lib/pricing-data";
 import { useLocale, type Localized } from "../lib/i18n";
 
 const es = {
@@ -28,6 +34,7 @@ const es = {
   maintenanceBody:
     "Cotizamos el mantenimiento mensual según las tareas que necesites, como actualizaciones, respaldos o cambios de contenido.",
   maintenanceCta: "Cotizar mantenimiento",
+  notIncluded: "No incluido en ningún plan",
 };
 const COPY: Localized<typeof es> = {
   es,
@@ -54,6 +61,7 @@ const COPY: Localized<typeof es> = {
     maintenanceBody:
       "We quote monthly maintenance based on the tasks you need, such as updates, backups or content changes.",
     maintenanceCta: "Get a maintenance quote",
+    notIncluded: "Not included in any plan",
   },
 };
 
@@ -306,6 +314,19 @@ export function Pricing() {
             </span>
           ))}
         </div>
+
+        <ul
+          className="mt-4 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-sm text-muted-foreground"
+          aria-label={t.notIncluded}
+        >
+          <li className="font-display font-semibold text-brand">{t.notIncluded}</li>
+          {PLAN_EXCLUDES[locale].map((item) => (
+            <li key={item} className="inline-flex items-center gap-1.5">
+              <X size={15} aria-hidden="true" className="shrink-0 text-muted-foreground" />
+              {item}
+            </li>
+          ))}
+        </ul>
 
         <div className="mx-auto mt-10 flex max-w-3xl flex-col items-center justify-between gap-5 rounded-2xl border border-hairline bg-brand-soft/40 p-6 text-center sm:flex-row sm:text-left md:p-8">
           <div>

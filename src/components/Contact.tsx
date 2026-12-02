@@ -39,6 +39,7 @@ const es = {
     email: "Ese correo no parece válido.",
     phone: "Ese número de WhatsApp no parece válido.",
     need: "Elige la opción que más se parezca a lo que necesitas.",
+    consent: "Debes aceptar el tratamiento de tus datos para poder enviar la consulta.",
   },
   eyebrow: "Hablemos",
   title: "Cuéntanos sobre tu proyecto",
@@ -55,7 +56,6 @@ const es = {
   sendAnother: "Enviar otro mensaje",
   nameLabel: "Nombre",
   namePlaceholder: "Tu nombre",
-  businessLabel: "Nombre de tu negocio (opcional)",
   contactLegend: "¿Cómo te contactamos?",
   contactHelp: "Déjanos tu WhatsApp, tu correo o ambos.",
   phoneLabel: "WhatsApp",
@@ -68,10 +68,10 @@ const es = {
   submitError: "No pudimos enviar tu mensaje. Inténtalo de nuevo o escríbenos por WhatsApp.",
   submitting: "Enviando…",
   submit: "Enviar consulta",
-  consentStart: "Al enviar aceptas nuestra",
+  consentStart: "Acepto la",
   consentLink: "Política de Privacidad",
   consentEnd:
-    "y que te contactemos sobre tu consulta. Utilizamos proveedores tecnológicos para procesarla, como explica la política.",
+    "y autorizo que me contacten sobre mi consulta. Se usan proveedores tecnológicos para procesarla, como explica la política (Ley 1581 de 2012).",
 };
 const COPY: Localized<typeof es> = {
   es,
@@ -89,6 +89,7 @@ const COPY: Localized<typeof es> = {
       email: "That email doesn't look valid.",
       phone: "That WhatsApp number doesn't look valid.",
       need: "Choose the option closest to what you need.",
+      consent: "You must accept the processing of your data to send the inquiry.",
     },
     eyebrow: "Let's talk",
     title: "Tell us about your project",
@@ -105,7 +106,6 @@ const COPY: Localized<typeof es> = {
     sendAnother: "Send another message",
     nameLabel: "Name",
     namePlaceholder: "Your name",
-    businessLabel: "Your business name (optional)",
     contactLegend: "How should we contact you?",
     contactHelp: "Leave us your WhatsApp, your email or both.",
     phoneLabel: "WhatsApp",
@@ -118,16 +118,15 @@ const COPY: Localized<typeof es> = {
     submitError: "We couldn't send your message. Please try again or message us on WhatsApp.",
     submitting: "Sending…",
     submit: "Send inquiry",
-    consentStart: "By submitting you accept our",
+    consentStart: "I accept the",
     consentLink: "Privacy Policy",
     consentEnd:
-      "and agree to be contacted about your inquiry. We use technology providers to process it, as the policy explains.",
+      "and authorize being contacted about my inquiry. Technology providers are used to process it, as the policy explains (Colombian Law 1581 of 2012).",
   },
 };
 
 const EMPTY_FORM = {
   name: "",
-  business: "",
   phone: "",
   email: "",
   need: "",
@@ -141,6 +140,7 @@ type ContactErrors = {
   phone?: string;
   email?: string;
   need?: string;
+  consent?: string;
 };
 
 export function Contact() {
@@ -148,6 +148,7 @@ export function Contact() {
   const t = COPY[locale];
   const newTabNotice = useNewTabNotice();
   const [form, setForm] = useState(EMPTY_FORM);
+  const [consent, setConsent] = useState(false);
   const [errors, setErrors] = useState<ContactErrors>({});
   const [sent, setSent] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -156,6 +157,7 @@ export function Contact() {
   const emailRef = useRef<HTMLInputElement>(null);
   const phoneRef = useRef<HTMLInputElement>(null);
   const needRef = useRef<HTMLSelectElement>(null);
+  const consentRef = useRef<HTMLInputElement>(null);
   const successRef = useRef<HTMLDivElement>(null);
 
   // Al confirmarse el envío el formulario desaparece del DOM y con él el foco:
@@ -182,6 +184,7 @@ export function Contact() {
     )
       next.phone = t.errors.phone;
     if (!isNeedValue(data.need)) next.need = t.errors.need;
+    if (!consent) next.consent = t.errors.consent;
     setErrors(next);
     return next;
   };
@@ -191,7 +194,6 @@ export function Contact() {
     setSubmitError(false);
     const data = {
       name: form.name.trim(),
-      business: form.business.trim(),
       phone: form.phone.trim(),
       email: form.email.trim(),
       need: form.need.trim(),
@@ -207,6 +209,7 @@ export function Contact() {
     else if (next.contact || next.phone) phoneRef.current?.focus();
     else if (next.email) emailRef.current?.focus();
     else if (next.need) needRef.current?.focus();
+    else if (next.consent) consentRef.current?.focus();
     if (Object.keys(next).length > 0 || !isNeedValue(data.need)) return;
     // Lo que llega al buzón va siempre en español (lo lee el equipo), sin
     // importar el idioma de la página; `idioma` indica en cuál responder.
@@ -219,12 +222,12 @@ export function Contact() {
         headers: { Accept: "application/json", "Content-Type": "application/json" },
         body: JSON.stringify({
           name: data.name,
-          ...(data.business && { business: data.business }),
           ...(data.phone && { phone: data.phone }),
           ...(data.email && { email: data.email }),
           need: needLabel,
           ...(data.message && { message: data.message }),
           idioma: locale,
+          consentimiento_ley_1581: "aceptado",
           _subject: `Nueva consulta de ${data.name} · ${needLabel} · Quimora Tech`,
         }),
       });
@@ -347,6 +350,7 @@ export function Contact() {
                   onClick={() => {
                     setSent(false);
                     setForm(EMPTY_FORM);
+                    setConsent(false);
                     setErrors({});
                     setSubmitError(false);
                     // El botón que se pulsó desaparece: el foco pasa al primer campo.
@@ -399,25 +403,6 @@ export function Contact() {
                       {errors.name}
                     </p>
                   )}
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="cf-business"
-                    className="font-display text-sm font-medium text-foreground"
-                  >
-                    {t.businessLabel}
-                  </label>
-                  <input
-                    id="cf-business"
-                    name="business"
-                    type="text"
-                    autoComplete="organization"
-                    maxLength={80}
-                    value={form.business}
-                    onChange={update("business")}
-                    className={`mt-2 ${fieldBase} border-input`}
-                  />
                 </div>
 
                 <fieldset className="min-w-0">
@@ -561,6 +546,40 @@ export function Contact() {
                   />
                 </div>
 
+                <div>
+                  <label className="flex min-h-11 cursor-pointer items-start gap-3 text-xs leading-[1.6] text-foreground/80">
+                    <input
+                      ref={consentRef}
+                      id="cf-consent"
+                      type="checkbox"
+                      checked={consent}
+                      onChange={(e) => {
+                        setConsent(e.target.checked);
+                        if (e.target.checked)
+                          setErrors((prev) => ({ ...prev, consent: undefined }));
+                      }}
+                      aria-invalid={!!errors.consent}
+                      aria-describedby={errors.consent ? "cf-consent-err" : undefined}
+                      className={`mt-0.5 size-5 shrink-0 accent-brand ${FOCUS_RING}`}
+                    />
+                    <span>
+                      {t.consentStart}{" "}
+                      <a
+                        href={localizePath("/privacidad", locale)}
+                        className="underline underline-offset-2 hover:text-brand"
+                      >
+                        {t.consentLink}
+                      </a>{" "}
+                      {t.consentEnd}
+                    </span>
+                  </label>
+                  {errors.consent && (
+                    <p id="cf-consent-err" className="mt-1.5 text-xs text-destructive-strong">
+                      {errors.consent}
+                    </p>
+                  )}
+                </div>
+
                 {submitError && (
                   <p
                     role="alert"
@@ -577,16 +596,6 @@ export function Contact() {
                 >
                   {submitting ? t.submitting : t.submit}
                 </button>
-                <p className="text-center text-xs text-foreground/70">
-                  {t.consentStart}{" "}
-                  <a
-                    href={localizePath("/privacidad", locale)}
-                    className="underline underline-offset-2 hover:text-brand"
-                  >
-                    {t.consentLink}
-                  </a>{" "}
-                  {t.consentEnd}
-                </p>
               </form>
             )}
           </div>

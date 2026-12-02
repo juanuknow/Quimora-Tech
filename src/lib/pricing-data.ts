@@ -44,7 +44,7 @@ const PLAN_COPY: Localized<Record<PlanId, PlanCopy>> = {
   es: {
     Emprendedor: {
       name: "Emprendedor",
-      price: "Desde $450.000",
+      price: "Desde $450.000 COP",
       period: "Pago único",
       promo: "Hosting 3 meses + dominio incluidos",
       audience: "Para empezar a vender en línea",
@@ -61,7 +61,7 @@ const PLAN_COPY: Localized<Record<PlanId, PlanCopy>> = {
     },
     Presencia: {
       name: "Presencia",
-      price: "Desde $650.000",
+      price: "Desde $650.000 COP",
       period: "Pago único",
       promo: "Hosting 3 meses + dominio incluidos",
       audience: "Para atraer clientes nuevos",
@@ -80,7 +80,7 @@ const PLAN_COPY: Localized<Record<PlanId, PlanCopy>> = {
     },
     Crecimiento: {
       name: "Crecimiento",
-      price: "Desde $950.000",
+      price: "Desde $950.000 COP",
       period: "Pago único",
       promo: "Hosting 3 meses + dominio incluidos",
       audience: "Para crecer y administrar tu web",
@@ -209,6 +209,28 @@ export function getPlans(locale: Locale): readonly Plan[] {
 export function getPlanName(id: PlanId, locale: Locale): string {
   return PLAN_COPY[locale][id].name;
 }
+
+/**
+ * Lo que NO incluye ningún plan. Cada punto se deriva de los datos de arriba
+ * (promo de hosting de 3 meses, soporte por plan, funciones solo de A Medida)
+ * salvo el de cambios después de aprobar el diseño, que es una política a confirmar.
+ */
+export const PLAN_EXCLUDES: Localized<readonly string[]> = {
+  es: [
+    "Redacción de textos y fotografía profesional (los aportas tú o se cotizan aparte)",
+    "Hosting y dominio después de los 3 meses incluidos",
+    "Soporte fuera del periodo incluido en tu plan",
+    "Funciones a medida (tienda, reservas, integraciones): solo en A Medida",
+    "Cambios de alcance después de aprobar el diseño: se cotizan aparte",
+  ],
+  en: [
+    "Copywriting and professional photography (you provide them, or they are quoted separately)",
+    "Hosting and domain after the 3 included months",
+    "Support outside the period included in your plan",
+    "Custom features (store, bookings, integrations): only in Custom",
+    "Scope changes after the design is approved: quoted separately",
+  ],
+};
 
 /** Compromisos reales presentes en cualquier proyecto (sin métricas inventadas). */
 export const PLAN_INCLUDES: Localized<readonly string[]> = {
