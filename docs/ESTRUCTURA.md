@@ -148,7 +148,7 @@ enlazadas en el navbar (`top`, `showcase`, `soluciones`, `nosotros`, `precios`,
 
 ## 6. Estilos y animación (`src/styles.css`)
 
-- **Tokens en `@theme`:** colores (paleta monocromática zinc), escala tipográfica
+- **Tokens en `@theme`:** colores (base monocromática zinc + acento `--accent-teal` solo decorativo u oscuro, ver `CLAUDE.md` §Identidad Visual), escala tipográfica
   (`text-note` … `text-display-xl`) y curvas (`ease-out-strong`, `ease-in-out-strong`).
 - **Animaciones:** `@keyframes` nombrados (`rise-in`, `draw-stroke`, `reading-progress`…)
   y, al final, el bloque `prefers-reduced-motion` que las desactiva.

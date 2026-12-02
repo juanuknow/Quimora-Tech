@@ -1,9 +1,9 @@
 # CLAUDE.md — Quimora Tech Landing Page
 
-**Versión:** 1.4  
+**Versión:** 1.6  
 **Estado:** Landing completa en producción (Hero, Problema, Stats, Beneficios, Soluciones de Software, Proyectos, Timeline, Diagnóstico, Precios, FAQ y Contacto; orden en `docs/ESTRUCTURA.md`) + páginas legales\
 **Responsable:** Juan Pablo Toquica López (founder & Lead Developer)  
-**Última actualización:** 6 de agosto de 2026  
+**Última actualización:** 2 de diciembre de 2026  
 
 ---
 
@@ -40,6 +40,7 @@
 --muted-foreground:  #63636b  (texto secundario; ≥4,5:1 AA también sobre superficies tintadas `bg-hairline/*`)
 --destructive-strong: #b91c1c  (texto de error sobre fondos claros; `--destructive` queda para bordes y fondos oscuros)
 --accent-strong:     #3f3f46  (zinc-700 — acento secundario, carbón)
+--accent-teal:       #05ad98  (acento de marca Vichy — SOLO decorativo o sobre fondos oscuros: ~7:1 sobre zinc-950, ~2,8:1 sobre blanco, así que nunca texto sobre claro ni fondo de botón con texto blanco)
 --cta:               #18181b  (CTA principal; hover → #000000)
 --hairline:          #e4e4e7  (zinc-200 — bordes finos)
 --background:        #ffffff  (blanco puro)
@@ -47,7 +48,7 @@
 
 **Nombres de tokens:** usar `bg-cta` / `hover:bg-cta-hover`, `text-accent-strong`, `bg-accent-strong-soft`, `text-brand`, `border-hairline`, etc. (Antes se llamaban `cta-orange` / `accent-orange` — nombres que mentían sobre su valor; renombrados.)
 
-**Principio:** Sin dark mode activo, sin neon. Light-mode. Gradientes solo sutiles (glows radiales de baja opacidad en fondos), nunca de color.
+**Principio:** Sin dark mode activo, sin neon. Light-mode. Gradientes solo sutiles (glows radiales de baja opacidad en fondos), nunca de color. El zinc sigue siendo la base; el teal `--accent-teal` es un acento de marca limitado a elementos decorativos e iconos sobre fondo oscuro (ver tabla de versiones 1.6).
 
 ### Tipografía
 
@@ -476,6 +477,7 @@ Tokens en `@theme`: `ease-out-strong` (0.22, 1, 0.36, 1) para entradas y salidas
 | 1.3 | 17 de julio de 2026 | Sincronización con producción: paleta monocromática real, Space Grotesk, tokens renombrados, `src/components` + `src/lib/site.ts`, formulario Formspree, páginas legales, og:image |
 | 1.4 | 6 de agosto de 2026 | Sección "Soluciones de Software"; auditoría UX/A11y aplicada (contrastes AA, objetivos táctiles 44px, sistema de CTAs, estados pressed, 404 en español); tokens tipográficos; `.dark` muerto eliminado; landing extraída a un componente por sección |
 | 1.5 | — | Agregar Fase 2 detalles |
+| 1.6 | 2 de diciembre de 2026 | Acento teal Vichy (`--accent-teal`) en iconos de soluciones y barra del hero; titular del hero orientado al dolor (ES/EN); sección "No incluido en ningún plan" en precios; formulario sin campo de negocio; consentimiento Ley 1581, precios en COP y schema con horario |
 | 2.0 | — | Después Fase 2 validación |
 
 ---
